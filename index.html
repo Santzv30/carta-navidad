@@ -168,8 +168,8 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 720px;
-      margin-top: 32px;
+      max-width: 920px;
+      margin-top: 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -379,6 +379,7 @@
     .letter-card {
       display: none;
       width: 100%;
+      max-width: 720px;
       background: var(--paper);
       border-radius: 24px;
       padding: 36px 28px 34px;
@@ -754,10 +755,11 @@
     .game-card {
       display: none;
       width: 100%;
-      background: linear-gradient(160deg, #241022, #170a16);
-      border-radius: 24px;
-      padding: 24px 20px 22px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(231, 184, 77, 0.4);
+      max-width: 920px;
+      background: linear-gradient(160deg, #241022, #150915);
+      border-radius: 26px;
+      padding: 24px 22px 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(231, 184, 77, 0.45);
       text-align: center;
       color: #fff9f2;
       animation: cardReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -769,20 +771,28 @@
 
     .game-title {
       font-family: "Cormorant Garamond", serif;
-      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
       color: #ffe3eb;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .game-hud {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 14px;
+      gap: 20px;
+      flex-wrap: wrap;
       margin-bottom: 14px;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--gold);
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 227, 235, 0.2);
+      padding: 5px 14px;
+      border-radius: 999px;
     }
 
     .game-canvas-wrap {
@@ -868,12 +878,13 @@
     <section class="game-card" id="game-card" aria-label="Minijuego de Snoopy repartiendo regalos">
       <h2 class="game-title">🐾 ¡Ayuda a Snoopy a repartir los regalos!</h2>
       <div class="game-hud">
-        <span id="game-score">🎁 Regalos entregados: 0 / 5</span>
+        <span class="hud-pill" id="game-score">🎁 Regalos: 0 / 8</span>
+        <span class="hud-pill" id="game-wind">🌬️ Viento: Calmo</span>
       </div>
       <div class="game-canvas-wrap" id="game-canvas-wrap">
-        <canvas id="game-canvas" width="640" height="330"></canvas>
+        <canvas id="game-canvas" width="800" height="420"></canvas>
       </div>
-      <p class="game-hint">✨ Toca la pantalla (o presiona Espacio) cuando pases sobre cada casita ✨</p>
+      <p class="game-hint">✨ Toca la pantalla (o presiona Espacio) para atinarle a la chimenea o techo de cada casita ✨</p>
       <button class="skip-game-btn" id="skip-game-btn">Ir directo a la carta →</button>
     </section>
 
@@ -969,6 +980,7 @@
     function showLetterCard() {
       gameCard.classList.remove("visible");
       stopMiniGame();
+      snowPaused = false;
       letterCard.classList.add("visible");
       burstRaspberries(28);
     }
@@ -987,6 +999,7 @@
       setTimeout(() => {
         envelopeWrapper.classList.add("hidden");
         envelopeWrapper.classList.remove("fading", "opening");
+        snowPaused = true;
         gameCard.classList.add("visible");
         startMiniGame();
       }, 1220);
@@ -1004,6 +1017,7 @@
       letterCard.classList.remove("visible");
       gameCard.classList.remove("visible");
       stopMiniGame();
+      snowPaused = false;
       envelope.classList.remove("open");
       envelopeWrapper.classList.remove("hidden", "fading", "opening");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1036,29 +1050,36 @@
       });
     });
 
-    // ---------- Gentle Music-Box Christmas Melody ("We Wish You a Merry Christmas") ----------
+    // ---------- Música Navideña (Los Toribianitos: "Mi Burrito Sabanero" / local musica.mp3) ----------
     let audioCtx = null;
     let musicPlaying = false;
     let musicTimer = null;
+    const localAudio = new Audio("musica.mp3");
+    localAudio.loop = true;
+    localAudio.volume = 0.55;
+    let usingLocalMp3 = false;
 
+    // Melodía de "Mi Burrito Sabanero" (Los Toribianitos - Perú)
     const melody = [
-      [392.00, 0.5], [523.25, 0.5], [523.25, 0.25], [587.33, 0.25], [523.25, 0.25], [493.88, 0.25],
-      [440.00, 0.5], [440.00, 0.5], [440.00, 0.5],
-      [587.33, 0.5], [587.33, 0.25], [659.25, 0.25], [587.33, 0.25], [523.25, 0.25],
-      [493.88, 0.5], [392.00, 0.5], [392.00, 0.5],
-      [659.25, 0.5], [659.25, 0.25], [698.46, 0.25], [659.25, 0.25], [587.33, 0.25],
-      [523.25, 0.5], [440.00, 0.5], [392.00, 0.25], [392.00, 0.25],
-      [440.00, 0.5], [587.33, 0.5], [493.88, 0.5], [523.25, 1.0]
+      // "Con mi burrito sabanero voy camino de Belén"
+      [523.25, 0.25], [523.25, 0.25], [523.25, 0.25], [587.33, 0.25], [659.25, 0.5], [659.25, 0.25],
+      [587.33, 0.25], [523.25, 0.25], [587.33, 0.25], [659.25, 0.5], [523.25, 0.5],
+      [440.00, 0.25], [493.88, 0.25], [523.25, 0.75],
+      // "Si me ven, si me ven, voy camino de Belén"
+      [659.25, 0.25], [698.46, 0.25], [783.99, 0.5], [659.25, 0.25], [698.46, 0.25], [783.99, 0.5],
+      [783.99, 0.25], [698.46, 0.25], [659.25, 0.25], [587.33, 0.25], [523.25, 0.75],
+      // "Tuki tuki tuki tuki, tuki tuki tuki ta"
+      [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [587.33, 0.22], [659.25, 0.45],
+      [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [659.25, 0.22], [523.25, 0.75]
     ];
 
     let noteIndex = 0;
 
     function playNextNote() {
-      if (!musicPlaying || !audioCtx) return;
+      if (!musicPlaying || usingLocalMp3 || !audioCtx) return;
       const [freq, dur] = melody[noteIndex];
       const now = audioCtx.currentTime;
 
-      // Warm music-box tone (triangle + soft octave harmonic)
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -1069,11 +1090,11 @@
       osc2.frequency.value = freq * 2;
 
       const g2 = audioCtx.createGain();
-      g2.gain.value = 0.22;
+      g2.gain.value = 0.2;
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.7);
 
       osc1.connect(gain);
       osc2.connect(g2);
@@ -1082,11 +1103,11 @@
 
       osc1.start(now);
       osc2.start(now);
-      osc1.stop(now + dur * 0.75);
-      osc2.stop(now + dur * 0.75);
+      osc1.stop(now + dur * 0.72);
+      osc2.stop(now + dur * 0.72);
 
       noteIndex = (noteIndex + 1) % melody.length;
-      musicTimer = setTimeout(playNextNote, dur * 780);
+      musicTimer = setTimeout(playNextNote, dur * 700);
     }
 
     function playGiftChime() {
@@ -1097,63 +1118,102 @@
         const g = audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.value = f;
-        g.gain.setValueAtTime(0.001, now + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.07, now + i * 0.07 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+        g.gain.setValueAtTime(0.001, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.06, now + i * 0.06 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
         osc.connect(g);
         g.connect(audioCtx.destination);
-        osc.start(now + i * 0.07);
-        osc.stop(now + i * 0.07 + 0.3);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.28);
       });
     }
 
-    // ---------- Snoopy Gift-Delivery Mini-Game ----------
+    // ---------- Snoopy Gift-Delivery Mini-Game (60 FPS Lag-Free & Challenging) ----------
     const gameCanvas = document.getElementById("game-canvas");
-    const gCtx = gameCanvas.getContext("2d");
+    const gCtx = gameCanvas.getContext("2d", { alpha: false });
     const gameScoreEl = document.getElementById("game-score");
+    const gameWindEl = document.getElementById("game-wind");
     const skipGameBtn = document.getElementById("skip-game-btn");
     const gameWrap = document.getElementById("game-canvas-wrap");
 
+    const GW = 800;
+    const GH = 420;
+    const TARGET_GIFTS = 8;
+
     let gameRunning = false;
     let gameRaf = null;
+    let lastTime = 0;
     let deliveredCount = 0;
-    const TARGET_GIFTS = 5;
-    let gameTick = 0;
+    let gameTime = 0;
+    let windForce = 0;
+    let hillOffset = 0;
     let gifts = [];
     let houses = [];
     let popups = [];
-    let gameStars = Array.from({ length: 35 }, () => ({
-      x: Math.random() * 640,
-      y: Math.random() * 190,
-      r: Math.random() * 1.6 + 0.7,
+    let smokePuffs = [];
+
+    const gameStars = Array.from({ length: 48 }, () => ({
+      x: Math.random() * GW,
+      y: Math.random() * 230,
+      r: Math.random() * 1.6 + 0.6,
       phase: Math.random() * Math.PI * 2
     }));
 
+    const gameSnow = Array.from({ length: 40 }, () => ({
+      x: Math.random() * GW,
+      y: Math.random() * GH,
+      r: Math.random() * 2.2 + 1,
+      vy: 35 + Math.random() * 40
+    }));
+
     function spawnHouse(xPos) {
-      const colors = ["#9e1946", "#235347", "#7d2948", "#355c7d"];
+      const colors = ["#9e1946", "#235347", "#7d2948", "#355c7d", "#6b2d5c"];
+      const w = 78 + Math.floor(Math.random() * 22);
+      const h = 72 + Math.floor(Math.random() * 26);
       return {
         x: xPos,
-        w: 84,
-        h: 72,
+        w,
+        h,
+        chimneyX: 16 + Math.floor(Math.random() * (w - 42)),
         color: colors[Math.floor(Math.random() * colors.length)],
         delivered: false
       };
     }
 
+    function updateWind() {
+      if (deliveredCount < 3) {
+        windForce = 0;
+        gameWindEl.textContent = "🌬️ Viento: Calmo";
+      } else {
+        const dir = deliveredCount % 2 === 0 ? 1 : -1;
+        windForce = dir * (28 + (deliveredCount - 3) * 14);
+        gameWindEl.textContent = dir > 0 ? "🌬️ Viento: → Derecha" : "🌬️ Viento: ← Izquierda";
+      }
+    }
+
     function resetMiniGame() {
       deliveredCount = 0;
-      gameTick = 0;
+      gameTime = 0;
+      hillOffset = 0;
       gifts = [];
       popups = [];
-      houses = [spawnHouse(420), spawnHouse(650), spawnHouse(880)];
-      gameScoreEl.textContent = `🎁 Regalos entregados: 0 / ${TARGET_GIFTS}`;
+      smokePuffs = [];
+      houses = [spawnHouse(460), spawnHouse(720), spawnHouse(980)];
+      gameScoreEl.textContent = `🎁 Regalos: 0 / ${TARGET_GIFTS}`;
+      updateWind();
+    }
+
+    function getSnoopyPos() {
+      const sx = 190 + Math.sin(gameTime * 1.45) * 68;
+      const sy = 76 + Math.sin(gameTime * 2.6) * 10;
+      return { sx, sy };
     }
 
     function dropGift() {
       if (!gameRunning || deliveredCount >= TARGET_GIFTS) return;
       if (gifts.length >= 2) return;
-      const snoopyY = 66 + Math.sin(gameTick * 0.06) * 6;
-      gifts.push({ x: 148, y: snoopyY + 34, vy: 4.5 });
+      const { sx, sy } = getSnoopyPos();
+      gifts.push({ x: sx, y: sy + 34, vx: 0, vy: 190 });
     }
 
     function drawSnoopySleigh(x, y) {
@@ -1165,16 +1225,16 @@
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 2.5;
       gCtx.beginPath();
-      gCtx.roundRect(-36, 4, 72, 26, 8);
+      gCtx.roundRect(-40, 4, 80, 28, 9);
       gCtx.fill();
       gCtx.stroke();
 
       // Gold sleigh runners
       gCtx.strokeStyle = "#e7b84d";
-      gCtx.lineWidth = 3;
+      gCtx.lineWidth = 3.2;
       gCtx.beginPath();
-      gCtx.moveTo(-42, 34);
-      gCtx.quadraticCurveTo(0, 38, 44, 28);
+      gCtx.moveTo(-46, 36);
+      gCtx.quadraticCurveTo(0, 40, 48, 30);
       gCtx.stroke();
 
       // Snoopy body & head
@@ -1182,65 +1242,63 @@
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 2.2;
       gCtx.beginPath();
-      gCtx.ellipse(-4, -2, 13, 14, 0, 0, Math.PI * 2);
+      gCtx.ellipse(-4, -2, 14, 15, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
-      // Head
       gCtx.beginPath();
-      gCtx.ellipse(4, -18, 16, 11, -0.1, 0, Math.PI * 2);
+      gCtx.ellipse(5, -19, 17, 12, -0.1, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
       // Black floppy ear & nose
       gCtx.fillStyle = "#1a0d16";
       gCtx.beginPath();
-      gCtx.ellipse(-6, -15, 5, 9, 0.25, 0, Math.PI * 2);
+      gCtx.ellipse(-6, -16, 5.5, 9.5, 0.25, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.beginPath();
-      gCtx.arc(19, -20, 3.5, 0, Math.PI * 2);
+      gCtx.arc(21, -21, 3.8, 0, Math.PI * 2);
       gCtx.fill();
 
       // Raspberry scarf
       gCtx.strokeStyle = "#ff4d79";
-      gCtx.lineWidth = 5;
+      gCtx.lineWidth = 5.5;
       gCtx.lineCap = "round";
       gCtx.beginPath();
       gCtx.moveTo(-12, -7);
-      gCtx.lineTo(6, -7);
+      gCtx.lineTo(7, -7);
       gCtx.moveTo(-10, -7);
-      gCtx.lineTo(-22, -2);
+      gCtx.lineTo(-24, -2);
       gCtx.stroke();
 
       // Santa hat
       gCtx.fillStyle = "#c81d4e";
       gCtx.beginPath();
-      gCtx.moveTo(-8, -26);
-      gCtx.quadraticCurveTo(0, -44, 12, -34);
-      gCtx.lineTo(8, -26);
+      gCtx.moveTo(-8, -28);
+      gCtx.quadraticCurveTo(0, -46, 13, -36);
+      gCtx.lineTo(9, -28);
       gCtx.closePath();
       gCtx.fill();
       gCtx.fillStyle = "#ffffff";
       gCtx.beginPath();
-      gCtx.roundRect(-10, -28, 20, 5, 2.5);
+      gCtx.roundRect(-10, -30, 21, 5.5, 2.5);
       gCtx.fill();
       gCtx.beginPath();
-      gCtx.arc(13, -34, 3.5, 0, Math.PI * 2);
+      gCtx.arc(14, -36, 3.8, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Little yellow Woodstock on front
+      // Woodstock
       gCtx.fillStyle = "#ffd84d";
       gCtx.beginPath();
-      gCtx.arc(24, -4, 5, 0, Math.PI * 2);
+      gCtx.arc(26, -4, 5.5, 0, Math.PI * 2);
       gCtx.fill();
 
       gCtx.restore();
     }
 
     function drawHouse(h) {
-      const baseY = 304;
+      const baseY = GH - 32;
       const topY = baseY - h.h;
-      gCtx.save();
 
       // House body
       gCtx.fillStyle = h.color;
@@ -1249,135 +1307,196 @@
       gCtx.fillRect(h.x, topY, h.w, h.h);
       gCtx.strokeRect(h.x, topY, h.w, h.h);
 
-      // Chimney
-      gCtx.fillStyle = "#5a2a38";
-      gCtx.fillRect(h.x + h.w - 22, topY - 30, 14, 22);
+      // Chimney (target!)
+      const cx = h.x + h.chimneyX;
+      const cy = topY - 34;
+      gCtx.fillStyle = h.delivered ? "#e7b84d" : "#6b2b3d";
+      gCtx.fillRect(cx, cy, 20, 28);
+      gCtx.strokeRect(cx, cy, 20, 28);
+      gCtx.fillStyle = "#fff5f8";
+      gCtx.fillRect(cx - 3, cy - 3, 26, 6);
 
-      // Snowy roof
+      // Snowy pitched roof
       gCtx.fillStyle = "#fff5f8";
       gCtx.beginPath();
       gCtx.moveTo(h.x - 8, topY + 2);
-      gCtx.lineTo(h.x + h.w / 2, topY - 32);
+      gCtx.lineTo(h.x + h.w / 2, topY - 30);
       gCtx.lineTo(h.x + h.w + 8, topY + 2);
       gCtx.closePath();
       gCtx.fill();
       gCtx.stroke();
 
-      // Window (glows warm gold when gift delivered!)
-      gCtx.fillStyle = h.delivered ? "#ffd166" : "#3b2333";
-      gCtx.fillRect(h.x + 16, topY + 22, 22, 22);
+      // Window (soft golden glow without slow shadowBlur)
       if (h.delivered) {
-        gCtx.shadowColor = "#ffd166";
-        gCtx.shadowBlur = 16;
-        gCtx.fillRect(h.x + 16, topY + 22, 22, 22);
-        gCtx.shadowBlur = 0;
+        gCtx.fillStyle = "rgba(255, 209, 102, 0.28)";
+        gCtx.beginPath();
+        gCtx.arc(h.x + 28, topY + 34, 24, 0, Math.PI * 2);
+        gCtx.fill();
       }
+      gCtx.fillStyle = h.delivered ? "#ffd166" : "#382030";
+      gCtx.fillRect(h.x + 16, topY + 22, 24, 24);
 
       // Door
       gCtx.fillStyle = "#3d1b28";
-      gCtx.fillRect(h.x + 50, baseY - 36, 20, 36);
-
-      gCtx.restore();
+      gCtx.fillRect(h.x + h.w - 30, baseY - 38, 20, 38);
     }
 
-    function gameLoop() {
+    function gameLoop(ts) {
       if (!gameRunning) return;
-      gameTick++;
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+      gameTime += dt;
 
-      // Night sky
-      const sky = gCtx.createLinearGradient(0, 0, 0, 330);
-      sky.addColorStop(0, "#140914");
-      sky.addColorStop(1, "#2f1226");
+      // Sky gradient
+      const sky = gCtx.createLinearGradient(0, 0, 0, GH);
+      sky.addColorStop(0, "#120814");
+      sky.addColorStop(1, "#331228");
       gCtx.fillStyle = sky;
-      gCtx.fillRect(0, 0, 640, 330);
+      gCtx.fillRect(0, 0, GW, GH);
 
-      // Moon
+      // Moon + soft halo
+      gCtx.fillStyle = "rgba(255, 232, 163, 0.12)";
+      gCtx.beginPath();
+      gCtx.arc(690, 66, 46, 0, Math.PI * 2);
+      gCtx.fill();
       gCtx.fillStyle = "#ffe8a3";
       gCtx.beginPath();
-      gCtx.arc(560, 54, 24, 0, Math.PI * 2);
+      gCtx.arc(690, 66, 26, 0, Math.PI * 2);
       gCtx.fill();
-      gCtx.fillStyle = "#190b17";
+      gCtx.fillStyle = "#160916";
       gCtx.beginPath();
-      gCtx.arc(569, 48, 21, 0, Math.PI * 2);
+      gCtx.arc(700, 59, 23, 0, Math.PI * 2);
       gCtx.fill();
 
       // Twinkling stars
       for (const s of gameStars) {
-        const alpha = 0.4 + 0.5 * Math.sin(gameTick * 0.05 + s.phase);
+        const alpha = 0.4 + 0.5 * Math.sin(gameTime * 3 + s.phase);
         gCtx.fillStyle = `rgba(255, 245, 235, ${alpha})`;
         gCtx.beginPath();
         gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         gCtx.fill();
       }
 
+      // Parallax snowy hills
+      const scrollSpeed = 205 + deliveredCount * 22;
+      hillOffset = (hillOffset + scrollSpeed * 0.25 * dt) % 400;
+      gCtx.fillStyle = "#241326";
+      gCtx.beginPath();
+      gCtx.moveTo(0, GH);
+      for (let x = -400; x <= GW + 400; x += 200) {
+        gCtx.quadraticCurveTo(x - hillOffset + 100, GH - 135, x - hillOffset + 200, GH - 60);
+      }
+      gCtx.lineTo(GW, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Falling snow in game
+      gCtx.fillStyle = "rgba(255, 255, 255, 0.7)";
+      for (const f of gameSnow) {
+        f.y += f.vy * dt;
+        f.x += windForce * 0.5 * dt;
+        if (f.y > GH) { f.y = -4; f.x = Math.random() * GW; }
+        if (f.x > GW) f.x = 0;
+        if (f.x < 0) f.x = GW;
+        gCtx.beginPath();
+        gCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
       // Snowy ground
       gCtx.fillStyle = "#eef5f9";
-      gCtx.fillRect(0, 302, 640, 28);
+      gCtx.fillRect(0, GH - 32, GW, 32);
 
-      // Update & draw houses
+      // Houses
       for (let i = houses.length - 1; i >= 0; i--) {
         const h = houses[i];
-        h.x -= 2.35;
+        h.x -= scrollSpeed * dt;
         drawHouse(h);
-        if (h.x + h.w < -20) {
+
+        if (Math.random() < 0.08) {
+          smokePuffs.push({ x: h.x + h.chimneyX + 10, y: GH - 32 - h.h - 38, r: 4, life: 1 });
+        }
+
+        if (h.x + h.w < -30) {
           houses.splice(i, 1);
         }
       }
-      if (houses.length === 0 || houses[houses.length - 1].x < 440) {
-        houses.push(spawnHouse(670 + Math.random() * 60));
+      if (houses.length === 0 || houses[houses.length - 1].x < GW - 240) {
+        houses.push(spawnHouse(GW + 40 + Math.random() * 110));
       }
 
-      // Update & draw gifts
+      // Chimney smoke
+      for (let i = smokePuffs.length - 1; i >= 0; i--) {
+        const p = smokePuffs[i];
+        p.y -= 28 * dt;
+        p.x += (windForce * 0.4 - 12) * dt;
+        p.r += 4 * dt;
+        p.life -= 0.7 * dt;
+        gCtx.fillStyle = `rgba(255, 240, 245, ${Math.max(p.life * 0.35, 0)})`;
+        gCtx.beginPath();
+        gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        gCtx.fill();
+        if (p.life <= 0) smokePuffs.splice(i, 1);
+      }
+
+      // Gifts
       for (let i = gifts.length - 1; i >= 0; i--) {
         const g = gifts[i];
-        g.y += g.vy;
-        g.vy += 0.14;
+        g.vx += windForce * 1.4 * dt;
+        g.vy += 320 * dt;
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
 
-        // Draw raspberry gift box with gold ribbon
+        // Gift box
         gCtx.fillStyle = "#e0285d";
-        gCtx.fillRect(g.x - 11, g.y - 11, 22, 22);
+        gCtx.fillRect(g.x - 12, g.y - 12, 24, 24);
         gCtx.fillStyle = "#ffd166";
-        gCtx.fillRect(g.x - 2.5, g.y - 11, 5, 22);
-        gCtx.fillRect(g.x - 11, g.y - 2.5, 22, 5);
+        gCtx.fillRect(g.x - 3, g.y - 12, 6, 24);
+        gCtx.fillRect(g.x - 12, g.y - 3, 24, 6);
 
-        // Check collision with houses
         let hit = false;
         for (const h of houses) {
-          if (!h.delivered && g.x > h.x - 16 && g.x < h.x + h.w + 16 && g.y >= 304 - h.h - 24) {
+          const roofTop = GH - 32 - h.h - 32;
+          // Target is the roof/chimney zone (slightly tighter than full ground)
+          if (!h.delivered && g.x > h.x - 8 && g.x < h.x + h.w + 8 && g.y >= roofTop && g.y <= roofTop + 44) {
             h.delivered = true;
             hit = true;
             deliveredCount++;
             playGiftChime();
-            popups.push({ x: h.x + h.w / 2, y: 304 - h.h - 36, text: "🎁 ¡Entregado!", life: 1 });
-            gameScoreEl.textContent = `🎁 Regalos entregados: ${deliveredCount} / ${TARGET_GIFTS}`;
+            updateWind();
+            popups.push({ x: h.x + h.w / 2, y: roofTop - 10, text: "🎁 ¡Entregado!", color: "#ffd166", life: 1 });
+            gameScoreEl.textContent = `🎁 Regalos: ${deliveredCount} / ${TARGET_GIFTS}`;
 
             if (deliveredCount >= TARGET_GIFTS) {
               gameScoreEl.textContent = "🎉 ¡Misión cumplida! Abriendo tu carta...";
-              burstRaspberries(32);
-              setTimeout(showLetterCard, 1100);
+              setTimeout(showLetterCard, 1000);
             }
             break;
           }
         }
 
-        if (hit || g.y > 325) {
+        if (!hit && g.y > GH - 24) {
+          popups.push({ x: g.x, y: GH - 40, text: "¡Casi! ❄️", color: "#ff8fa3", life: 0.9 });
+          gifts.splice(i, 1);
+        } else if (hit) {
           gifts.splice(i, 1);
         }
       }
 
-      // Draw Snoopy flying
-      const snoopyY = 66 + Math.sin(gameTick * 0.06) * 6;
-      drawSnoopySleigh(148, snoopyY);
+      // Snoopy sleigh
+      const { sx, sy } = getSnoopyPos();
+      drawSnoopySleigh(sx, sy);
 
-      // Draw popups
+      // Popups
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
-        p.y -= 1.1;
-        p.life -= 0.02;
+        p.y -= 36 * dt;
+        p.life -= 1.1 * dt;
         gCtx.save();
         gCtx.globalAlpha = Math.max(p.life, 0);
-        gCtx.font = "bold 15px Quicksand, sans-serif";
-        gCtx.fillStyle = "#ffd166";
+        gCtx.font = "bold 16px Quicksand, sans-serif";
+        gCtx.fillStyle = p.color;
         gCtx.textAlign = "center";
         gCtx.fillText(p.text, p.x, p.y);
         gCtx.restore();
@@ -1389,8 +1508,9 @@
 
     function startMiniGame() {
       resetMiniGame();
+      lastTime = 0;
       gameRunning = true;
-      gameLoop();
+      gameRaf = requestAnimationFrame(gameLoop);
     }
 
     function stopMiniGame() {
@@ -1423,9 +1543,15 @@
       if (musicPlaying && !forcePlay) {
         musicPlaying = false;
         clearTimeout(musicTimer);
+        localAudio.pause();
       } else if (!musicPlaying) {
         musicPlaying = true;
-        playNextNote();
+        localAudio.play().then(() => {
+          usingLocalMp3 = true;
+        }).catch(() => {
+          usingLocalMp3 = false;
+          playNextNote();
+        });
       }
     }
 
@@ -1435,78 +1561,85 @@
       }
     }
 
-    // ---------- Snow & Raspberry Particles Canvas ----------
+    // ---------- Snow & Raspberry Particles Canvas (Lag-Free) ----------
     const canvas = document.getElementById("snow-canvas");
     const ctx = canvas.getContext("2d");
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
+    let snowPaused = false;
 
     window.addEventListener("resize", () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     });
 
-    const flakes = Array.from({ length: 65 }, () => ({
+    const flakes = Array.from({ length: 48 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 3 + 1.5,
-      speedY: Math.random() * 1.1 + 0.4,
-      speedX: (Math.random() - 0.5) * 0.5,
+      r: Math.random() * 2.8 + 1.4,
+      speedY: Math.random() * 1.0 + 0.4,
+      speedX: (Math.random() - 0.5) * 0.4,
       isBerry: Math.random() < 0.14
     }));
 
     const burstParticles = [];
 
-    function burstRaspberries(count = 20) {
+    function burstRaspberries(count = 16) {
+      if (snowPaused) return;
       for (let i = 0; i < count; i++) {
         burstParticles.push({
           x: width * (0.2 + Math.random() * 0.6),
-          y: -10 - Math.random() * 60,
-          r: Math.random() * 5 + 5,
-          speedY: Math.random() * 2.5 + 2.2,
-          speedX: (Math.random() - 0.5) * 2,
+          y: -10 - Math.random() * 50,
+          r: Math.random() * 3.5 + 4,
+          speedY: Math.random() * 2.4 + 2.0,
+          speedX: (Math.random() - 0.5) * 1.8,
           life: 1
         });
       }
     }
 
     document.getElementById("sparkle-btn").addEventListener("click", () => {
-      burstRaspberries(30);
+      burstRaspberries(22);
     });
 
     function animate() {
-      ctx.clearRect(0, 0, width, height);
+      if (!snowPaused) {
+        ctx.clearRect(0, 0, width, height);
 
-      for (const f of flakes) {
-        f.y += f.speedY;
-        f.x += f.speedX;
-        if (f.y > height + 10) {
-          f.y = -10;
-          f.x = Math.random() * width;
+        for (const f of flakes) {
+          f.y += f.speedY;
+          f.x += f.speedX;
+          if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
+          if (f.x > width + 10) f.x = -10;
+          if (f.x < -10) f.x = width + 10;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.isBerry ? "rgba(255, 107, 139, 0.72)" : "rgba(255, 255, 255, 0.72)";
+          ctx.fill();
         }
-        if (f.x > width + 10) f.x = -10;
-        if (f.x < -10) f.x = width + 10;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.isBerry ? "rgba(255, 107, 139, 0.75)" : "rgba(255, 255, 255, 0.75)";
-        ctx.fill();
-      }
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const p = burstParticles[i];
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.life -= 0.005;
 
-      for (let i = burstParticles.length - 1; i >= 0; i--) {
-        const p = burstParticles[i];
-        p.y += p.speedY;
-        p.x += p.speedX;
-        p.life -= 0.004;
+          // Fast vector raspberry (no slow emoji rasterization)
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.fillStyle = "#e0285d";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#2d6e54";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - p.r, p.r * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
 
-        ctx.save();
-        ctx.globalAlpha = Math.max(p.life, 0);
-        ctx.font = `${p.r * 2.4}px serif`;
-        ctx.fillText("🍓", p.x, p.y);
-        ctx.restore();
-
-        if (p.y > height + 20 || p.life <= 0) {
-          burstParticles.splice(i, 1);
+          if (p.y > height + 20 || p.life <= 0) {
+            burstParticles.splice(i, 1);
+          }
         }
       }
 
