@@ -772,16 +772,6 @@
   <!-- Snow & raspberry sparkles -->
   <canvas id="snow-canvas"></canvas>
 
-  <!-- Floating controls -->
-  <div class="top-controls">
-    <button class="icon-btn" id="music-btn" title="Música navideña">
-      <span id="music-icon">🎵</span> <span id="music-label">Música</span>
-    </button>
-    <button class="icon-btn" id="edit-btn" title="Personalizar nombres y link">
-      ✏️ Personalizar
-    </button>
-  </div>
-
   <main class="stage">
     <!-- Closed Envelope -->
     <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta navideña">
@@ -864,26 +854,6 @@
       </div>
     </article>
   </main>
-
-  <!-- Personalize Modal -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <h3>Personalizar Carta 🍓</h3>
-      <p>Cambia los nombres y copia el link listo para enviárselo a tu novia.</p>
-      <div class="field">
-        <label for="input-to">Para (nombre de tu novia)</label>
-        <input id="input-to" type="text" placeholder="Ej. Sofía, Mi Amor..." />
-      </div>
-      <div class="field">
-        <label for="input-from">De (tu nombre)</label>
-        <input id="input-from" type="text" placeholder="Ej. Santi..." />
-      </div>
-      <div class="modal-actions">
-        <button class="action-pill secondary" id="close-modal">Cancelar</button>
-        <button class="action-pill primary" id="save-modal">Guardar y copiar link</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     // ---------- Personalization via URL (?para=...&de=...) ----------
@@ -973,9 +943,6 @@
     let audioCtx = null;
     let musicPlaying = false;
     let musicTimer = null;
-    const musicBtn = document.getElementById("music-btn");
-    const musicIcon = document.getElementById("music-icon");
-    const musicLabel = document.getElementById("music-label");
 
     // Soft "Jingle Bells" chorus notes (Hz, duration in beats)
     const melody = [
@@ -1022,12 +989,8 @@
       if (musicPlaying && !forcePlay) {
         musicPlaying = false;
         clearTimeout(musicTimer);
-        musicIcon.textContent = "🔇";
-        musicLabel.textContent = "Pausada";
       } else if (!musicPlaying) {
         musicPlaying = true;
-        musicIcon.textContent = "🎵";
-        musicLabel.textContent = "Sonando";
         playNextNote();
       }
     }
@@ -1037,8 +1000,6 @@
         toggleMusic(true);
       }
     }
-
-    musicBtn.addEventListener("click", () => toggleMusic(false));
 
     // ---------- Snow & Raspberry Particles Canvas ----------
     const canvas = document.getElementById("snow-canvas");
@@ -1118,41 +1079,6 @@
       requestAnimationFrame(animate);
     }
     animate();
-
-    // ---------- Personalize Modal ----------
-    const modalBackdrop = document.getElementById("modal-backdrop");
-    const editBtn = document.getElementById("edit-btn");
-    const closeModal = document.getElementById("close-modal");
-    const saveModal = document.getElementById("save-modal");
-    const inputTo = document.getElementById("input-to");
-    const inputFrom = document.getElementById("input-from");
-
-    editBtn.addEventListener("click", () => {
-      inputTo.value = params.get("para") || "Mi Amor";
-      inputFrom.value = params.get("de") || "Tu novio que te adora ❤️";
-      modalBackdrop.classList.add("open");
-    });
-
-    closeModal.addEventListener("click", () => modalBackdrop.classList.remove("open"));
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
-    });
-
-    saveModal.addEventListener("click", () => {
-      const toVal = inputTo.value.trim() || "Mi Amor";
-      const fromVal = inputFrom.value.trim() || "Tu novio que te adora ❤️";
-      applyNames(toVal, fromVal);
-
-      const url = new URL(window.location.href);
-      url.searchParams.set("para", toVal);
-      url.searchParams.set("de", fromVal);
-      window.history.replaceState({}, "", url.toString());
-
-      if (navigator.clipboard && url.protocol.startsWith("http")) {
-        navigator.clipboard.writeText(url.toString()).catch(() => { });
-      }
-      modalBackdrop.classList.remove("open");
-    });
   </script>
 </body>
 
