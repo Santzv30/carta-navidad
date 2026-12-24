@@ -865,17 +865,16 @@
   <main class="stage">
     <!-- Closed Envelope -->
     <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta navideña">
-      <div class="envelope-prompt">Tienes una carta especial de Navidad ❄️</div>
       <div class="envelope" id="envelope">
         <div class="envelope-back"></div>
         <div class="envelope-letter-peek">
-          <span>Feliz Navidad, Mi Amor 🎄</span>
+          <span>Feliz Navidad, mi Ani 🎄</span>
           <small>Con Snoopy y frambuesas para ti 🍓</small>
         </div>
         <div class="envelope-flap"></div>
         <div class="envelope-bottom"></div>
         <div class="wax-seal">🐾</div>
-        <div class="envelope-label" id="envelope-to">Para: Mi Amor 🍓</div>
+        <div class="envelope-label" id="envelope-to">Para: mi Ani 🍓</div>
       </div>
       <div class="open-hint">✨ Toca el sobre para abrirlo ✨</div>
     </div>
@@ -905,7 +904,7 @@
       </header>
 
       <section class="letter-body reveal-item reveal-3">
-        <p class="salutation" id="letter-to">Para mi persona favorita,</p>
+        <p class="salutation" id="letter-to">Para mi Ani,</p>
 
         <p>
           En esta Navidad, te sigo amando mucho como el primer día que te conoci jeje,
@@ -937,7 +936,7 @@
   <script>
     // ---------- Personalization via URL (?para=...&de=...) ----------
     const params = new URLSearchParams(window.location.search);
-    const defaultTo = params.get("para") || "Mi Amor";
+    const defaultTo = params.get("para") || "mi Ani";
     const defaultFrom = params.get("de") || "Tu novio que te adora ❤️";
 
     const envelopeToEl = document.getElementById("envelope-to");
