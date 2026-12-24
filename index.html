@@ -883,7 +883,7 @@
     <section class="game-card" id="game-card" aria-label="Minijuego de Snoopy repartiendo regalos">
       <h2 class="game-title">🐾 ¡Ayuda a Snoopy a repartir los regalos!</h2>
       <div class="game-hud">
-        <span class="hud-pill" id="game-score">🎁 Regalos: 0 / 8</span>
+        <span class="hud-pill" id="game-score">🎁 Regalos: 0 / 10</span>
       </div>
       <div class="game-canvas-wrap" id="game-canvas-wrap">
         <canvas id="game-canvas" width="800" height="420"></canvas>
@@ -928,29 +928,9 @@
         </p>
       </section>
 
-      <!-- Interactive Raspberry Notes -->
-      <section class="raspberry-section reveal-item reveal-4">
-        <h2>🍓 Frambuesas de Navidad Para Ti</h2>
-        <p class="sub">Toca cada frambuesa para descubrir un pequeño deseo o vale especial</p>
-        <div class="raspberry-grid" id="berry-grid">
-          <button class="berry-btn" data-index="0" aria-label="Frambuesa 1"></button>
-          <button class="berry-btn" data-index="1" aria-label="Frambuesa 2"></button>
-          <button class="berry-btn" data-index="2" aria-label="Frambuesa 3"></button>
-          <button class="berry-btn" data-index="3" aria-label="Frambuesa 4"></button>
-        </div>
-        <div class="berry-note" id="berry-note">
-          ✨ Elige una frambuesa para ver tu sorpresa ✨
-        </div>
-      </section>
-
-      <div class="signature-block reveal-item reveal-5">
+      <div class="signature-block reveal-item reveal-4">
         <div class="signature-closing">Con todo mi amor,</div>
         <div class="signature-name" id="letter-from">Tu novio que te adora ❤️</div>
-      </div>
-
-      <div class="card-actions reveal-item reveal-6">
-        <button class="action-pill primary" id="sparkle-btn">🍓 Lluvia de Frambuesas</button>
-        <button class="action-pill secondary" id="replay-btn">✉️ Volver a abrir el sobre</button>
       </div>
     </article>
   </main>
@@ -977,7 +957,6 @@
     const envelope = document.getElementById("envelope");
     const gameCard = document.getElementById("game-card");
     const letterCard = document.getElementById("letter-card");
-    const replayBtn = document.getElementById("replay-btn");
 
     function showLetterCard() {
       gameCard.classList.remove("visible");
@@ -1013,43 +992,6 @@
         e.preventDefault();
         openEnvelope();
       }
-    });
-
-    replayBtn.addEventListener("click", () => {
-      letterCard.classList.remove("visible");
-      gameCard.classList.remove("visible");
-      stopMiniGame();
-      snowPaused = false;
-      envelope.classList.remove("open");
-      envelopeWrapper.classList.remove("hidden", "fading", "opening");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    // ---------- Interactive Raspberry Surprises ----------
-    const berryMessages = [
-      "🎬 Vale por una maratón de películas navideñas abrazados y con cobijita.",
-      "🍓 Vale por un postre delicioso de frambuesas juntos en nuestra próxima cita.",
-      "🐾 Recordatorio: eres mi persona favorita en todo el universo, hoy y siempre.",
-      "🤗 Vale por todos los besos y abrazos infinitos que quieras reclamar esta Navidad."
-    ];
-
-    const berrySvg = `
-      <svg width="28" height="28" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M10 7 L16 10 L22 7" fill="none" stroke="#1d4d3a" stroke-width="2.5" stroke-linecap="round"/>
-        <path class="berry-fill" d="M16 9 C19 9 21 11 21 13.5 C23 14.5 23.5 17.5 21.5 19.5 C22 22 20 24.5 17.5 25 C16.5 26.5 15.5 26.5 14.5 25 C12 24.5 10 22 10.5 19.5 C8.5 17.5 9 14.5 11 13.5 C11 11 13 9 16 9 Z" fill="#c81d4e"/>
-      </svg>`;
-
-    const berryBtns = document.querySelectorAll(".berry-btn");
-    const berryNote = document.getElementById("berry-note");
-
-    berryBtns.forEach((btn, idx) => {
-      btn.innerHTML = berrySvg;
-      btn.addEventListener("click", () => {
-        berryBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        berryNote.textContent = berryMessages[idx];
-        burstRaspberries(10);
-      });
     });
 
     // ---------- Música Navideña (YouTube: Los Toribianitos Popurrí BRnLNnPc1FE + respaldo local) ----------
@@ -1173,7 +1115,7 @@
 
     const GW = 800;
     const GH = 420;
-    const TARGET_GIFTS = 8;
+    const TARGET_GIFTS = 10;
 
     let gameRunning = false;
     let gameRaf = null;
@@ -1772,10 +1714,6 @@
         });
       }
     }
-
-    document.getElementById("sparkle-btn").addEventListener("click", () => {
-      burstRaspberries(22);
-    });
 
     function animate() {
       if (!snowPaused) {
