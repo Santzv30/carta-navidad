@@ -1182,6 +1182,7 @@
     let gameTime = 0;
     let windForce = 0;
     let hillOffset = 0;
+    let treeOffset = 0;
     let gifts = [];
     let houses = [];
     let popups = [];
@@ -1228,6 +1229,7 @@
       deliveredCount = 0;
       gameTime = 0;
       hillOffset = 0;
+      treeOffset = 0;
       gifts = [];
       popups = [];
       smokePuffs = [];
@@ -1540,7 +1542,7 @@
       gCtx.fill();
 
       // Snowy pine trees in background
-      const treeOffset = (gameTime * scrollSpeed * 0.55) % 220;
+      treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 220;
       for (let tx = -220; tx <= GW + 220; tx += 220) {
         drawPineTree(tx - treeOffset + 90, GH - 32, 1.0);
         drawPineTree(tx - treeOffset + 190, GH - 32, 0.78);
