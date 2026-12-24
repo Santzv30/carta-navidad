@@ -740,14 +740,92 @@
       margin-top: 18px;
     }
 
-    @media (max-width: 520px) {
-      .letter-card {
-        padding: 28px 18px 26px;
+    /* YouTube Mini-Player (meets YouTube mobile >=200x113 requirement) */
+    .yt-player-wrap {
+      margin: 22px auto 0;
+      width: 240px;
+      height: 135px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 227, 235, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      opacity: 0.9;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 10px 32px;
       }
 
-      .top-controls {
-        top: 38px;
-        right: 10px;
+      .stage {
+        margin-top: 22px;
+      }
+
+      .envelope {
+        width: min(320px, 88vw);
+        height: 210px;
+      }
+
+      .envelope-flap {
+        height: 118px;
+      }
+
+      .envelope-bottom {
+        height: 124px;
+      }
+
+      .wax-seal {
+        top: 96px;
+        width: 58px;
+        height: 58px;
+        font-size: 1.45rem;
+      }
+
+      .envelope-label {
+        font-size: 1.2rem;
+        padding: 5px 15px;
+        bottom: 16px;
+      }
+
+      .game-card {
+        padding: 14px 10px 14px;
+        border-radius: 18px;
+      }
+
+      .game-title {
+        font-size: 1.35rem;
+        margin-bottom: 6px;
+      }
+
+      .game-hud {
+        margin-bottom: 10px;
+        font-size: 0.88rem;
+      }
+
+      .letter-card {
+        padding: 24px 16px 24px;
+        border-radius: 18px;
+      }
+
+      .illustration-wrap {
+        max-width: 260px;
+      }
+
+      .letter-title {
+        font-size: 1.85rem;
+      }
+
+      .letter-body {
+        font-size: 0.97rem;
+        line-height: 1.72;
+      }
+
+      .salutation {
+        font-size: 1.6rem;
+      }
+
+      .signature-name {
+        font-size: 1.85rem;
       }
     }
 
@@ -856,12 +934,6 @@
   <!-- Snow & raspberry sparkles -->
   <canvas id="snow-canvas"></canvas>
 
-  <!-- Hidden YouTube Player for Los Toribianitos Popurrí -->
-  <div id="yt-player-wrap"
-    style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;">
-    <div id="yt-player"></div>
-  </div>
-
   <main class="stage">
     <!-- Closed Envelope -->
     <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta navideña">
@@ -931,6 +1003,11 @@
           <div class="signature-name" id="letter-from">Tu novio que te adora ❤️</div>
         </div>
     </article>
+
+    <!-- Discreet YouTube Player (required size for mobile audio playback) -->
+    <div class="yt-player-wrap" id="yt-player-wrap">
+      <div id="yt-player"></div>
+    </div>
   </main>
 
   <script>
@@ -1012,12 +1089,12 @@
 
     window.onYouTubeIframeAPIReady = function () {
       ytPlayer = new YT.Player("yt-player", {
-        height: "1",
-        width: "1",
+        height: "135",
+        width: "240",
         videoId: "BRnLNnPc1FE",
         playerVars: {
           autoplay: 0,
-          controls: 0,
+          controls: 1,
           loop: 1,
           playlist: "BRnLNnPc1FE",
           playsinline: 1
@@ -1649,7 +1726,7 @@
           usingExternalAudio = true;
           ytPlayer.setVolume(75);
           ytPlayer.playVideo();
-          // Si YouTube no logra empezar en 2.5s (por bloqueo del navegador/video), usar respaldo
+          // Si YouTube no logra empezar en 5s (por bloqueo del navegador/video), usar respaldo
           setTimeout(() => {
             if (!musicPlaying) return;
             const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
@@ -1657,7 +1734,7 @@
               usingExternalAudio = false;
               playNextNote();
             }
-          }, 2500);
+          }, 5000);
         } else {
           // 2) Intentar musica.mp3 local o melodía integrada de respaldo
           localAudio.play().then(() => {
