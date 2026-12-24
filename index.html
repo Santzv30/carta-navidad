@@ -856,6 +856,11 @@
   <!-- Snow & raspberry sparkles -->
   <canvas id="snow-canvas"></canvas>
 
+  <!-- Hidden YouTube Player for Los Toribianitos Popurrí -->
+  <div id="yt-player-wrap" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;">
+    <div id="yt-player"></div>
+  </div>
+
   <main class="stage">
     <!-- Closed Envelope -->
     <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta navideña">
@@ -1050,14 +1055,49 @@
       });
     });
 
-    // ---------- Música Navideña (Los Toribianitos: "Mi Burrito Sabanero" / local musica.mp3) ----------
+    // ---------- Música Navideña (YouTube: Los Toribianitos Popurrí BRnLNnPc1FE + respaldo local) ----------
     let audioCtx = null;
     let musicPlaying = false;
     let musicTimer = null;
+    let usingExternalAudio = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytFailed = false;
+
     const localAudio = new Audio("musica.mp3");
     localAudio.loop = true;
     localAudio.volume = 0.55;
-    let usingLocalMp3 = false;
+
+    // Cargar YouTube IFrame API
+    const ytScript = document.createElement("script");
+    ytScript.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("yt-player", {
+        height: "1",
+        width: "1",
+        videoId: "BRnLNnPc1FE",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          loop: 1,
+          playlist: "BRnLNnPc1FE",
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+          },
+          onError: () => {
+            ytFailed = true;
+            if (musicPlaying && !usingExternalAudio) {
+              playNextNote();
+            }
+          }
+        }
+      });
+    };
 
     // Melodía de "Mi Burrito Sabanero" (Los Toribianitos - Perú)
     const melody = [
@@ -1076,7 +1116,7 @@
     let noteIndex = 0;
 
     function playNextNote() {
-      if (!musicPlaying || usingLocalMp3 || !audioCtx) return;
+      if (!musicPlaying || usingExternalAudio || !audioCtx) return;
       const [freq, dur] = melody[noteIndex];
       const now = audioCtx.currentTime;
 
@@ -1544,14 +1584,34 @@
         musicPlaying = false;
         clearTimeout(musicTimer);
         localAudio.pause();
+        if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
+          ytPlayer.pauseVideo();
+        }
       } else if (!musicPlaying) {
         musicPlaying = true;
-        localAudio.play().then(() => {
-          usingLocalMp3 = true;
-        }).catch(() => {
-          usingLocalMp3 = false;
-          playNextNote();
-        });
+        // 1) Intentar reproducir YouTube (Los Toribianitos Popurrí)
+        if (ytReady && !ytFailed && ytPlayer && ytPlayer.playVideo) {
+          usingExternalAudio = true;
+          ytPlayer.setVolume(75);
+          ytPlayer.playVideo();
+          // Si YouTube no logra empezar en 2.5s (por bloqueo del navegador/video), usar respaldo
+          setTimeout(() => {
+            if (!musicPlaying) return;
+            const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            if (state !== 1 && state !== 3) {
+              usingExternalAudio = false;
+              playNextNote();
+            }
+          }, 2500);
+        } else {
+          // 2) Intentar musica.mp3 local o melodía integrada de respaldo
+          localAudio.play().then(() => {
+            usingExternalAudio = true;
+          }).catch(() => {
+            usingExternalAudio = false;
+            playNextNote();
+          });
+        }
       }
     }
 
