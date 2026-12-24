@@ -1308,174 +1308,172 @@
     function drawSnoopySleigh(x, y) {
       gCtx.save();
       gCtx.translate(x, y);
-      gCtx.scale(1.18, 1.18);
+      gCtx.scale(1.16, 1.16);
 
       // Golden sparkle trail behind sleigh
       for (let i = 1; i <= 5; i++) {
-        const alpha = 0.65 - i * 0.11;
+        const alpha = 0.6 - i * 0.1;
         gCtx.fillStyle = `rgba(255, 215, 110, ${alpha})`;
         gCtx.beginPath();
-        gCtx.arc(-50 - i * 13, 18 + Math.sin(gameTime * 8 + i) * 4, 3.6 - i * 0.45, 0, Math.PI * 2);
+        gCtx.arc(-46 - i * 13, 18 + Math.sin(gameTime * 8 + i) * 4, 3.6 - i * 0.45, 0, Math.PI * 2);
         gCtx.fill();
       }
 
-      // Sack of gifts in back of sleigh
-      gCtx.fillStyle = "#8f1136";
-      gCtx.strokeStyle = "#1a0d16";
-      gCtx.lineWidth = 2;
+      // Gold sleigh runners
+      gCtx.strokeStyle = "#e7b84d";
+      gCtx.lineWidth = 3.5;
+      gCtx.lineCap = "round";
       gCtx.beginPath();
-      gCtx.ellipse(-26, 0, 14, 15, -0.2, 0, Math.PI * 2);
+      gCtx.moveTo(-48, 36);
+      gCtx.quadraticCurveTo(0, 40, 50, 29);
+      gCtx.moveTo(-24, 30);
+      gCtx.lineTo(-24, 36);
+      gCtx.moveTo(20, 30);
+      gCtx.lineTo(20, 34);
+      gCtx.stroke();
+
+      // Red doghouse-sleigh body
+      gCtx.fillStyle = "#c81d4e";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 2.4;
+      gCtx.beginPath();
+      gCtx.roundRect(-42, 4, 84, 27, 10);
       gCtx.fill();
       gCtx.stroke();
-      gCtx.fillStyle = "#ffd166";
-      gCtx.fillRect(-28, -14, 6, 4);
 
-      // Snoopy sitting in sleigh
+      // Sleigh wood planks & snowy rim
+      gCtx.strokeStyle = "#8f1136";
+      gCtx.lineWidth = 1.5;
+      gCtx.beginPath();
+      gCtx.moveTo(-40, 14);
+      gCtx.lineTo(40, 14);
+      gCtx.stroke();
+
+      gCtx.fillStyle = "#ffd166";
+      gCtx.fillRect(-38, 17, 76, 2.5);
+      const sleighBulbs = ["#ffd166", "#4cd98c", "#ff8fa3", "#ffd166"];
+      sleighBulbs.forEach((c, idx) => {
+        gCtx.fillStyle = c;
+        gCtx.beginPath();
+        gCtx.arc(-28 + idx * 18, 25, 2.8, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Snoopy body
       gCtx.fillStyle = "#ffffff";
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 2.2;
       gCtx.beginPath();
-      gCtx.ellipse(-3, -2, 12, 15, -0.05, 0, Math.PI * 2);
+      gCtx.ellipse(-6, -2, 13, 14, -0.08, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
-      // Snoopy head + smooth Peanuts snout (single continuous path)
+      // Snoopy iconic head (cranium + extended snout)
       gCtx.beginPath();
-      gCtx.moveTo(-12, -22);
-      gCtx.bezierCurveTo(-12, -35, 6, -35, 10, -26);
-      gCtx.bezierCurveTo(22, -27, 29, -22, 28, -16);
-      gCtx.bezierCurveTo(27, -10, 14, -10, 7, -12);
-      gCtx.bezierCurveTo(2, -9, -12, -11, -12, -22);
-      gCtx.closePath();
+      gCtx.arc(-2, -21, 11.5, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
+
+      // Extended rounded snout
+      gCtx.beginPath();
+      gCtx.ellipse(12, -18, 13.5, 8.5, -0.04, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Blend seam between cranium and snout
+      gCtx.fillStyle = "#ffffff";
+      gCtx.beginPath();
+      gCtx.arc(4, -19, 8.5, 0, Math.PI * 2);
+      gCtx.fill();
 
       // Happy closed eye & classic smile
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 1.8;
       gCtx.beginPath();
-      gCtx.arc(4, -24, 2.6, Math.PI + 0.2, -0.2);
+      gCtx.arc(7, -23, 2.8, Math.PI + 0.2, -0.2);
       gCtx.stroke();
       gCtx.beginPath();
-      gCtx.arc(14, -16, 6, 0.25, Math.PI - 0.55);
+      gCtx.arc(14, -14, 5.5, 0.2, Math.PI - 0.5);
       gCtx.stroke();
 
-      // Classic oval black nose
+      // Big classic oval black nose
       gCtx.fillStyle = "#1a0d16";
       gCtx.beginPath();
-      gCtx.ellipse(26.5, -19.5, 4.4, 3.1, -0.15, 0, Math.PI * 2);
+      gCtx.ellipse(24.5, -20.5, 4.6, 3.3, -0.1, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Teardrop black floppy ear
+      // Iconic teardrop black floppy ear
       gCtx.beginPath();
-      gCtx.ellipse(-8, -16, 4.8, 10, 0.25, 0, Math.PI * 2);
+      gCtx.ellipse(-8, -14, 5.2, 10.5, 0.25, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Santa hat tilted neatly back on top of head
-      gCtx.fillStyle = "#c81d4e";
-      gCtx.strokeStyle = "#1a0d16";
-      gCtx.lineWidth = 1.8;
-      gCtx.beginPath();
-      gCtx.moveTo(-12, -31);
-      gCtx.quadraticCurveTo(-16, -48, -2, -44);
-      gCtx.lineTo(4, -31);
-      gCtx.closePath();
-      gCtx.fill();
-      gCtx.stroke();
-
+      // Cute white paw resting on sleigh edge
       gCtx.fillStyle = "#ffffff";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 2;
       gCtx.beginPath();
-      gCtx.roundRect(-14, -33, 19, 5, 2.5);
-      gCtx.fill();
-      gCtx.stroke();
-      gCtx.beginPath();
-      gCtx.arc(-2, -44, 3.6, 0, Math.PI * 2);
+      gCtx.ellipse(6, 4, 5.5, 3.8, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
       // Cozy raspberry scarf with fluttering tails
       const wave = Math.sin(gameTime * 8) * 3;
       gCtx.strokeStyle = "#e0285d";
-      gCtx.lineWidth = 5;
+      gCtx.lineWidth = 5.5;
       gCtx.lineCap = "round";
       gCtx.beginPath();
-      gCtx.moveTo(-11, -10);
-      gCtx.lineTo(5, -10);
-      gCtx.moveTo(-10, -10);
-      gCtx.quadraticCurveTo(-20, -7, -29, -12 + wave);
-      gCtx.moveTo(-10, -8);
-      gCtx.quadraticCurveTo(-19, -3, -26, -4 + wave * 0.7);
+      gCtx.moveTo(-14, -9);
+      gCtx.lineTo(5, -9);
+      gCtx.moveTo(-12, -9);
+      gCtx.quadraticCurveTo(-22, -6, -31, -11 + wave);
+      gCtx.moveTo(-12, -7);
+      gCtx.quadraticCurveTo(-21, -2, -28, -3 + wave * 0.7);
       gCtx.stroke();
 
-      // Gold sleigh runners
-      gCtx.strokeStyle = "#e7b84d";
-      gCtx.lineWidth = 3.2;
-      gCtx.lineCap = "round";
-      gCtx.beginPath();
-      gCtx.moveTo(-46, 33);
-      gCtx.quadraticCurveTo(4, 36, 48, 25);
-      gCtx.moveTo(-24, 26);
-      gCtx.lineTo(-24, 33);
-      gCtx.moveTo(18, 26);
-      gCtx.lineTo(18, 30);
-      gCtx.stroke();
-
-      // Classic curved open-top Christmas sleigh
+      // Santa hat sitting neatly on cranium
       gCtx.fillStyle = "#c81d4e";
-      gCtx.strokeStyle = "#1a0d16";
-      gCtx.lineWidth = 2.2;
-      gCtx.beginPath();
-      gCtx.moveTo(-42, 4);
-      gCtx.quadraticCurveTo(-16, 8, 22, 6);
-      gCtx.bezierCurveTo(34, 6, 42, -4, 44, -8);
-      gCtx.bezierCurveTo(48, -8, 48, 12, 34, 23);
-      gCtx.quadraticCurveTo(0, 29, -38, 24);
-      gCtx.quadraticCurveTo(-46, 16, -42, 4);
-      gCtx.closePath();
-      gCtx.fill();
-      gCtx.stroke();
-
-      // Gold trim & twinkling bulbs on sleigh
-      const sleighBulbs = ["#ffd166", "#4cd98c", "#ff8fa3", "#ffd166"];
-      sleighBulbs.forEach((c, idx) => {
-        gCtx.fillStyle = c;
-        gCtx.beginPath();
-        gCtx.arc(-26 + idx * 17, 17, 2.8, 0, Math.PI * 2);
-        gCtx.fill();
-      });
-
-      // Cute Snoopy paw holding sleigh rim
-      gCtx.fillStyle = "#ffffff";
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 1.8;
       gCtx.beginPath();
-      gCtx.ellipse(7, 5, 5, 3.5, 0, 0, Math.PI * 2);
+      gCtx.moveTo(-12, -28);
+      gCtx.quadraticCurveTo(-4, -47, 9, -37);
+      gCtx.lineTo(5, -28);
+      gCtx.closePath();
       gCtx.fill();
       gCtx.stroke();
 
-      // Woodstock perched on the front curl of the sleigh (clear of Snoopy's nose)
+      gCtx.fillStyle = "#ffffff";
+      gCtx.beginPath();
+      gCtx.roundRect(-14, -31, 21, 5.5, 2.8);
+      gCtx.fill();
+      gCtx.stroke();
+      gCtx.beginPath();
+      gCtx.arc(10, -37, 3.8, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Woodstock perched on front with spiky tuft & red scarf
       gCtx.fillStyle = "#ffd84d";
       gCtx.strokeStyle = "#1a0d16";
-      gCtx.lineWidth = 1.5;
+      gCtx.lineWidth = 1.6;
       gCtx.beginPath();
-      gCtx.ellipse(41, -13, 4.2, 5, 0, 0, Math.PI * 2);
+      gCtx.ellipse(27, -2, 4.5, 5.5, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
       gCtx.beginPath();
-      gCtx.arc(42, -20, 4, 0, Math.PI * 2);
+      gCtx.arc(28, -9, 4.2, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
-      // Little orange beak
-      gCtx.fillStyle = "#ff9f1c";
+      // Spiky hair feathers
       gCtx.beginPath();
-      gCtx.moveTo(45.5, -21);
-      gCtx.lineTo(50, -19.5);
-      gCtx.lineTo(45.5, -18);
-      gCtx.closePath();
-      gCtx.fill();
+      gCtx.moveTo(26, -13);
+      gCtx.lineTo(25, -17);
+      gCtx.moveTo(28, -13);
+      gCtx.lineTo(29, -17);
+      gCtx.stroke();
       // Tiny red scarf
       gCtx.fillStyle = "#c81d4e";
-      gCtx.fillRect(38, -17, 7.5, 2.2);
+      gCtx.fillRect(23.5, -6, 8.5, 2.5);
 
       gCtx.restore();
     }
