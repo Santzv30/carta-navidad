@@ -1067,18 +1067,12 @@
       }
     });
 
-    // ---------- Música Navideña (YouTube: Los Toribianitos Popurrí BRnLNnPc1FE + respaldo local) ----------
+    // ---------- Música Navideña (YouTube: Los Toribianitos Popurrí BRnLNnPc1FE) ----------
     let audioCtx = null;
     let musicPlaying = false;
-    let musicTimer = null;
-    let usingExternalAudio = false;
     let ytPlayer = null;
     let ytReady = false;
-    let ytFailed = false;
-
-    const localAudio = new Audio("musica.mp3");
-    localAudio.loop = true;
-    localAudio.volume = 0.55;
+    let pendingYtPlay = false;
 
     // Cargar YouTube IFrame API
     const ytScript = document.createElement("script");
@@ -1100,67 +1094,15 @@
         events: {
           onReady: () => {
             ytReady = true;
-          },
-          onError: () => {
-            ytFailed = true;
-            if (musicPlaying && !usingExternalAudio) {
-              playNextNote();
+            if (pendingYtPlay && ytPlayer && ytPlayer.playVideo) {
+              pendingYtPlay = false;
+              ytPlayer.setVolume(75);
+              ytPlayer.playVideo();
             }
           }
         }
       });
     };
-
-    // Melodía de "Mi Burrito Sabanero" (Los Toribianitos - Perú)
-    const melody = [
-      // "Con mi burrito sabanero voy camino de Belén"
-      [523.25, 0.25], [523.25, 0.25], [523.25, 0.25], [587.33, 0.25], [659.25, 0.5], [659.25, 0.25],
-      [587.33, 0.25], [523.25, 0.25], [587.33, 0.25], [659.25, 0.5], [523.25, 0.5],
-      [440.00, 0.25], [493.88, 0.25], [523.25, 0.75],
-      // "Si me ven, si me ven, voy camino de Belén"
-      [659.25, 0.25], [698.46, 0.25], [783.99, 0.5], [659.25, 0.25], [698.46, 0.25], [783.99, 0.5],
-      [783.99, 0.25], [698.46, 0.25], [659.25, 0.25], [587.33, 0.25], [523.25, 0.75],
-      // "Tuki tuki tuki tuki, tuki tuki tuki ta"
-      [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [523.25, 0.22], [587.33, 0.22], [659.25, 0.45],
-      [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [587.33, 0.22], [659.25, 0.22], [523.25, 0.75]
-    ];
-
-    let noteIndex = 0;
-
-    function playNextNote() {
-      if (!musicPlaying || usingExternalAudio || !audioCtx) return;
-      const [freq, dur] = melody[noteIndex];
-      const now = audioCtx.currentTime;
-
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc1.type = "triangle";
-      osc1.frequency.value = freq;
-      osc2.type = "sine";
-      osc2.frequency.value = freq * 2;
-
-      const g2 = audioCtx.createGain();
-      g2.gain.value = 0.2;
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.7);
-
-      osc1.connect(gain);
-      osc2.connect(g2);
-      g2.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + dur * 0.72);
-      osc2.stop(now + dur * 0.72);
-
-      noteIndex = (noteIndex + 1) % melody.length;
-      musicTimer = setTimeout(playNextNote, dur * 700);
-    }
 
     function playGiftChime() {
       if (!audioCtx) return;
@@ -1777,35 +1719,17 @@
 
       if (musicPlaying && !forcePlay) {
         musicPlaying = false;
-        clearTimeout(musicTimer);
-        localAudio.pause();
+        pendingYtPlay = false;
         if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
           ytPlayer.pauseVideo();
         }
       } else if (!musicPlaying) {
         musicPlaying = true;
-        // 1) Intentar reproducir YouTube (Los Toribianitos Popurrí)
-        if (ytReady && !ytFailed && ytPlayer && ytPlayer.playVideo) {
-          usingExternalAudio = true;
+        if (ytReady && ytPlayer && ytPlayer.playVideo) {
           ytPlayer.setVolume(75);
           ytPlayer.playVideo();
-          // Si YouTube no logra empezar en 2.5s (por bloqueo del navegador/video), usar respaldo
-          setTimeout(() => {
-            if (!musicPlaying) return;
-            const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
-            if (state !== 1 && state !== 3) {
-              usingExternalAudio = false;
-              playNextNote();
-            }
-          }, 2500);
         } else {
-          // 2) Intentar musica.mp3 local o melodía integrada de respaldo
-          localAudio.play().then(() => {
-            usingExternalAudio = true;
-          }).catch(() => {
-            usingExternalAudio = false;
-            playNextNote();
-          });
+          pendingYtPlay = true;
         }
       }
     }
