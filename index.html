@@ -884,13 +884,10 @@
       <h2 class="game-title">🐾 ¡Ayuda a Snoopy a repartir los regalos!</h2>
       <div class="game-hud">
         <span class="hud-pill" id="game-score">🎁 Regalos: 0 / 8</span>
-        <span class="hud-pill" id="game-wind">🌬️ Viento: Calmo</span>
       </div>
       <div class="game-canvas-wrap" id="game-canvas-wrap">
         <canvas id="game-canvas" width="800" height="420"></canvas>
       </div>
-      <p class="game-hint">✨ Toca la pantalla (o presiona Espacio) para atinarle a la chimenea o techo de cada casita ✨</p>
-      <button class="skip-game-btn" id="skip-game-btn">Ir directo a la carta →</button>
     </section>
 
     <!-- Opened Letter -->
@@ -1172,8 +1169,6 @@
     const gameCanvas = document.getElementById("game-canvas");
     const gCtx = gameCanvas.getContext("2d", { alpha: false });
     const gameScoreEl = document.getElementById("game-score");
-    const gameWindEl = document.getElementById("game-wind");
-    const skipGameBtn = document.getElementById("skip-game-btn");
     const gameWrap = document.getElementById("game-canvas-wrap");
 
     const GW = 800;
@@ -1223,11 +1218,9 @@
     function updateWind() {
       if (deliveredCount < 3) {
         windForce = 0;
-        gameWindEl.textContent = "🌬️ Viento: Calmo";
       } else {
         const dir = deliveredCount % 2 === 0 ? 1 : -1;
         windForce = dir * (28 + (deliveredCount - 3) * 14);
-        gameWindEl.textContent = dir > 0 ? "🌬️ Viento: → Derecha" : "🌬️ Viento: ← Izquierda";
       }
     }
 
@@ -1256,28 +1249,84 @@
       gifts.push({ x: sx, y: sy + 34, vx: 0, vy: 190 });
     }
 
+    function drawPineTree(x, baseY, scale) {
+      gCtx.save();
+      gCtx.translate(x, baseY);
+      gCtx.scale(scale, scale);
+
+      // Trunk
+      gCtx.fillStyle = "#3b1f26";
+      gCtx.fillRect(-5, -14, 10, 14);
+
+      // Three snowy pine tiers
+      const tiers = [
+        { y: -12, w: 34, h: 28 },
+        { y: -28, w: 28, h: 26 },
+        { y: -44, w: 20, h: 24 }
+      ];
+      for (const t of tiers) {
+        gCtx.fillStyle = "#1a4736";
+        gCtx.beginPath();
+        gCtx.moveTo(-t.w / 2, t.y);
+        gCtx.lineTo(0, t.y - t.h);
+        gCtx.lineTo(t.w / 2, t.y);
+        gCtx.closePath();
+        gCtx.fill();
+
+        // Snow cap on tip
+        gCtx.fillStyle = "#f4f9fc";
+        gCtx.beginPath();
+        gCtx.moveTo(-t.w * 0.22, t.y - t.h * 0.56);
+        gCtx.lineTo(0, t.y - t.h);
+        gCtx.lineTo(t.w * 0.22, t.y - t.h * 0.56);
+        gCtx.closePath();
+        gCtx.fill();
+      }
+      gCtx.restore();
+    }
+
     function drawSnoopySleigh(x, y) {
       gCtx.save();
       gCtx.translate(x, y);
+
+      // Golden sparkle trail behind sleigh
+      for (let i = 1; i <= 4; i++) {
+        const alpha = 0.55 - i * 0.11;
+        gCtx.fillStyle = `rgba(255, 215, 110, ${alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(-44 - i * 14, 18 + Math.sin(gameTime * 8 + i) * 4, 3.5 - i * 0.5, 0, Math.PI * 2);
+        gCtx.fill();
+      }
 
       // Red flying doghouse-sleigh
       gCtx.fillStyle = "#c81d4e";
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 2.5;
       gCtx.beginPath();
-      gCtx.roundRect(-40, 4, 80, 28, 9);
+      gCtx.roundRect(-42, 4, 84, 28, 10);
       gCtx.fill();
       gCtx.stroke();
 
+      // Trim stripe + Christmas lights on sleigh
+      gCtx.fillStyle = "#ffd166";
+      gCtx.fillRect(-38, 15, 76, 3);
+      const sleighBulbs = ["#ffd166", "#4cd98c", "#ff8fa3", "#ffd166"];
+      sleighBulbs.forEach((c, idx) => {
+        gCtx.fillStyle = c;
+        gCtx.beginPath();
+        gCtx.arc(-28 + idx * 18, 24, 3, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
       // Gold sleigh runners
       gCtx.strokeStyle = "#e7b84d";
-      gCtx.lineWidth = 3.2;
+      gCtx.lineWidth = 3.5;
       gCtx.beginPath();
-      gCtx.moveTo(-46, 36);
-      gCtx.quadraticCurveTo(0, 40, 48, 30);
+      gCtx.moveTo(-48, 37);
+      gCtx.quadraticCurveTo(0, 41, 50, 30);
       gCtx.stroke();
 
-      // Snoopy body & head
+      // Snoopy body
       gCtx.fillStyle = "#ffffff";
       gCtx.strokeStyle = "#1a0d16";
       gCtx.lineWidth = 2.2;
@@ -1286,21 +1335,29 @@
       gCtx.fill();
       gCtx.stroke();
 
+      // Snoopy head & classic snout
       gCtx.beginPath();
-      gCtx.ellipse(5, -19, 17, 12, -0.1, 0, Math.PI * 2);
+      gCtx.ellipse(6, -19, 18, 12, -0.08, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
-      // Black floppy ear & nose
+      // Happy closed-eye smile
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.arc(8, -21, 3, Math.PI, 0);
+      gCtx.stroke();
+
+      // Black floppy ear & big cute nose
       gCtx.fillStyle = "#1a0d16";
       gCtx.beginPath();
-      gCtx.ellipse(-6, -16, 5.5, 9.5, 0.25, 0, Math.PI * 2);
+      gCtx.ellipse(-6, -15, 5.5, 10, 0.28, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.beginPath();
-      gCtx.arc(21, -21, 3.8, 0, Math.PI * 2);
+      gCtx.arc(23, -21, 4, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Raspberry scarf
+      // Raspberry scarf fluttering
       gCtx.strokeStyle = "#ff4d79";
       gCtx.lineWidth = 5.5;
       gCtx.lineCap = "round";
@@ -1308,30 +1365,32 @@
       gCtx.moveTo(-12, -7);
       gCtx.lineTo(7, -7);
       gCtx.moveTo(-10, -7);
-      gCtx.lineTo(-24, -2);
+      gCtx.quadraticCurveTo(-20, -4, -28, -8 + Math.sin(gameTime * 8) * 3);
       gCtx.stroke();
 
       // Santa hat
       gCtx.fillStyle = "#c81d4e";
       gCtx.beginPath();
       gCtx.moveTo(-8, -28);
-      gCtx.quadraticCurveTo(0, -46, 13, -36);
+      gCtx.quadraticCurveTo(0, -47, 14, -36);
       gCtx.lineTo(9, -28);
       gCtx.closePath();
       gCtx.fill();
       gCtx.fillStyle = "#ffffff";
       gCtx.beginPath();
-      gCtx.roundRect(-10, -30, 21, 5.5, 2.5);
+      gCtx.roundRect(-10, -30, 22, 5.5, 2.5);
       gCtx.fill();
       gCtx.beginPath();
-      gCtx.arc(14, -36, 3.8, 0, Math.PI * 2);
+      gCtx.arc(15, -36, 4, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Woodstock
+      // Woodstock with tiny red scarf
       gCtx.fillStyle = "#ffd84d";
       gCtx.beginPath();
-      gCtx.arc(26, -4, 5.5, 0, Math.PI * 2);
+      gCtx.arc(28, -4, 5.5, 0, Math.PI * 2);
       gCtx.fill();
+      gCtx.fillStyle = "#c81d4e";
+      gCtx.fillRect(24, -1, 8, 2.5);
 
       gCtx.restore();
     }
@@ -1347,38 +1406,83 @@
       gCtx.fillRect(h.x, topY, h.w, h.h);
       gCtx.strokeRect(h.x, topY, h.w, h.h);
 
+      // Subtle wood/siding lines
+      gCtx.strokeStyle = "rgba(0,0,0,0.16)";
+      gCtx.lineWidth = 1.5;
+      for (let py = topY + 18; py < baseY; py += 16) {
+        gCtx.beginPath();
+        gCtx.moveTo(h.x + 2, py);
+        gCtx.lineTo(h.x + h.w - 2, py);
+        gCtx.stroke();
+      }
+
       // Chimney (target!)
       const cx = h.x + h.chimneyX;
       const cy = topY - 34;
-      gCtx.fillStyle = h.delivered ? "#e7b84d" : "#6b2b3d";
-      gCtx.fillRect(cx, cy, 20, 28);
-      gCtx.strokeRect(cx, cy, 20, 28);
-      gCtx.fillStyle = "#fff5f8";
-      gCtx.fillRect(cx - 3, cy - 3, 26, 6);
-
-      // Snowy pitched roof
+      gCtx.fillStyle = h.delivered ? "#e7b84d" : "#78293f";
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 2;
+      gCtx.fillRect(cx, cy, 22, 28);
+      gCtx.strokeRect(cx, cy, 22, 28);
       gCtx.fillStyle = "#fff5f8";
       gCtx.beginPath();
-      gCtx.moveTo(h.x - 8, topY + 2);
-      gCtx.lineTo(h.x + h.w / 2, topY - 30);
-      gCtx.lineTo(h.x + h.w + 8, topY + 2);
+      gCtx.roundRect(cx - 3, cy - 4, 28, 7, 3);
+      gCtx.fill();
+
+      // Snowy pitched roof
+      gCtx.fillStyle = "#fff7fa";
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 2.5;
+      gCtx.beginPath();
+      gCtx.moveTo(h.x - 10, topY + 3);
+      gCtx.lineTo(h.x + h.w / 2, topY - 32);
+      gCtx.lineTo(h.x + h.w + 10, topY + 3);
       gCtx.closePath();
       gCtx.fill();
       gCtx.stroke();
 
-      // Window (soft golden glow without slow shadowBlur)
-      if (h.delivered) {
-        gCtx.fillStyle = "rgba(255, 209, 102, 0.28)";
+      // Twinkling Christmas lights along roof eaves
+      const bulbs = ["#ff4d79", "#ffd166", "#4cd98c", "#ff8fa3"];
+      for (let bx = h.x + 4, i = 0; bx <= h.x + h.w - 4; bx += 16, i++) {
+        gCtx.fillStyle = bulbs[i % bulbs.length];
         gCtx.beginPath();
-        gCtx.arc(h.x + 28, topY + 34, 24, 0, Math.PI * 2);
+        gCtx.arc(bx, topY + 5, 3.2, 0, Math.PI * 2);
         gCtx.fill();
       }
-      gCtx.fillStyle = h.delivered ? "#ffd166" : "#382030";
-      gCtx.fillRect(h.x + 16, topY + 22, 24, 24);
 
-      // Door
-      gCtx.fillStyle = "#3d1b28";
-      gCtx.fillRect(h.x + h.w - 30, baseY - 38, 20, 38);
+      // Window with panes + warm glow
+      const wx = h.x + 14;
+      const wy = topY + 22;
+      if (h.delivered) {
+        const wGlow = gCtx.createRadialGradient(wx + 12, wy + 12, 4, wx + 12, wy + 12, 30);
+        wGlow.addColorStop(0, "rgba(255, 215, 102, 0.55)");
+        wGlow.addColorStop(1, "rgba(255, 215, 102, 0)");
+        gCtx.fillStyle = wGlow;
+        gCtx.beginPath();
+        gCtx.arc(wx + 12, wy + 12, 30, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+      gCtx.fillStyle = h.delivered ? "#ffd166" : "#3a2132";
+      gCtx.fillRect(wx, wy, 24, 24);
+      gCtx.strokeStyle = "#fff5f8";
+      gCtx.lineWidth = 1.8;
+      gCtx.strokeRect(wx, wy, 24, 24);
+      gCtx.beginPath();
+      gCtx.moveTo(wx + 12, wy);
+      gCtx.lineTo(wx + 12, wy + 24);
+      gCtx.moveTo(wx, wy + 12);
+      gCtx.lineTo(wx + 24, wy + 12);
+      gCtx.stroke();
+
+      // Door with gold knob
+      const dx = h.x + h.w - 30;
+      const dy = baseY - 38;
+      gCtx.fillStyle = "#461c2c";
+      gCtx.fillRect(dx, dy, 20, 38);
+      gCtx.fillStyle = "#ffd166";
+      gCtx.beginPath();
+      gCtx.arc(dx + 15, dy + 20, 2.2, 0, Math.PI * 2);
+      gCtx.fill();
     }
 
     function gameLoop(ts) {
@@ -1395,18 +1499,22 @@
       gCtx.fillStyle = sky;
       gCtx.fillRect(0, 0, GW, GH);
 
-      // Moon + soft halo
-      gCtx.fillStyle = "rgba(255, 232, 163, 0.12)";
+      // Moon with soft radial glow
+      const moonGlow = gCtx.createRadialGradient(690, 66, 18, 690, 66, 68);
+      moonGlow.addColorStop(0, "rgba(255, 232, 163, 0.35)");
+      moonGlow.addColorStop(1, "rgba(255, 232, 163, 0)");
+      gCtx.fillStyle = moonGlow;
       gCtx.beginPath();
-      gCtx.arc(690, 66, 46, 0, Math.PI * 2);
+      gCtx.arc(690, 66, 68, 0, Math.PI * 2);
       gCtx.fill();
+
       gCtx.fillStyle = "#ffe8a3";
       gCtx.beginPath();
-      gCtx.arc(690, 66, 26, 0, Math.PI * 2);
+      gCtx.arc(690, 66, 25, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.fillStyle = "#160916";
       gCtx.beginPath();
-      gCtx.arc(700, 59, 23, 0, Math.PI * 2);
+      gCtx.arc(699, 59, 22, 0, Math.PI * 2);
       gCtx.fill();
 
       // Twinkling stars
@@ -1431,6 +1539,13 @@
       gCtx.closePath();
       gCtx.fill();
 
+      // Snowy pine trees in background
+      const treeOffset = (gameTime * scrollSpeed * 0.55) % 220;
+      for (let tx = -220; tx <= GW + 220; tx += 220) {
+        drawPineTree(tx - treeOffset + 90, GH - 32, 1.0);
+        drawPineTree(tx - treeOffset + 190, GH - 32, 0.78);
+      }
+
       // Falling snow in game
       gCtx.fillStyle = "rgba(255, 255, 255, 0.7)";
       for (const f of gameSnow) {
@@ -1454,8 +1569,8 @@
         h.x -= scrollSpeed * dt;
         drawHouse(h);
 
-        if (Math.random() < 0.08) {
-          smokePuffs.push({ x: h.x + h.chimneyX + 10, y: GH - 32 - h.h - 38, r: 4, life: 1 });
+        if (Math.random() < 0.03) {
+          smokePuffs.push({ x: h.x + h.chimneyX + 10, y: GH - 32 - h.h - 38, r: 5 + Math.random() * 3, life: 1 });
         }
 
         if (h.x + h.w < -30) {
@@ -1469,11 +1584,11 @@
       // Chimney smoke
       for (let i = smokePuffs.length - 1; i >= 0; i--) {
         const p = smokePuffs[i];
-        p.y -= 28 * dt;
-        p.x += (windForce * 0.4 - 12) * dt;
-        p.r += 4 * dt;
-        p.life -= 0.7 * dt;
-        gCtx.fillStyle = `rgba(255, 240, 245, ${Math.max(p.life * 0.35, 0)})`;
+        p.y -= 26 * dt;
+        p.x += (windForce * 0.35 - 10 + Math.sin(gameTime * 4 + i) * 8) * dt;
+        p.r += 5 * dt;
+        p.life -= 0.75 * dt;
+        gCtx.fillStyle = `rgba(255, 240, 245, ${Math.max(p.life * 0.16, 0)})`;
         gCtx.beginPath();
         gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         gCtx.fill();
@@ -1569,8 +1684,6 @@
         dropGift();
       }
     });
-
-    skipGameBtn.addEventListener("click", showLetterCard);
 
     function toggleMusic(forcePlay = false) {
       if (!audioCtx) {
