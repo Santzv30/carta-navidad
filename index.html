@@ -1894,39 +1894,33 @@
         gCtx.stroke();
       });
 
-      // 3) Pack all 3 tiers of the long stadium stands with cheering puppies!
-      const stadiumSeats = [
-        // Left side - Tier 0
-        { side: -1, z: 0.34, tier: 0, breed: "golden", msg: "" },
-        { side: -1, z: 0.48, tier: 0, breed: "pug", msg: "" },
-        { side: -1, z: 0.62, tier: 0, breed: "spotted", msg: "" },
-        { side: -1, z: 0.76, tier: 0, breed: "husky", msg: "¡Dale Snoopy! 💖" },
-        { side: -1, z: 0.90, tier: 0, breed: "golden", msg: "" },
-        // Left side - Tier 1
-        { side: -1, z: 0.40, tier: 1, breed: "husky", msg: "" },
-        { side: -1, z: 0.56, tier: 1, breed: "golden", msg: "¡Tú puedes! 🐾" },
-        { side: -1, z: 0.70, tier: 1, breed: "pug", msg: "" },
-        { side: -1, z: 0.84, tier: 1, breed: "spotted", msg: "" },
-        // Left side - Tier 2 (top row)
-        { side: -1, z: 0.46, tier: 2, breed: "spotted", msg: "" },
-        { side: -1, z: 0.64, tier: 2, breed: "pug", msg: "" },
-        { side: -1, z: 0.80, tier: 2, breed: "golden", msg: "" },
-        // Right side - Tier 0
-        { side: 1, z: 0.36, tier: 0, breed: "pug", msg: "" },
-        { side: 1, z: 0.50, tier: 0, breed: "husky", msg: "" },
-        { side: 1, z: 0.64, tier: 0, breed: "golden", msg: "" },
-        { side: 1, z: 0.78, tier: 0, breed: "spotted", msg: "¡Sííí! 🎉" },
-        { side: 1, z: 0.91, tier: 0, breed: "pug", msg: "" },
-        // Right side - Tier 1
-        { side: 1, z: 0.42, tier: 1, breed: "spotted", msg: "" },
-        { side: 1, z: 0.58, tier: 1, breed: "golden", msg: "¡Apágalos! 💥" },
-        { side: 1, z: 0.72, tier: 1, breed: "husky", msg: "" },
-        { side: 1, z: 0.86, tier: 1, breed: "pug", msg: "" },
-        // Right side - Tier 2 (top row)
-        { side: 1, z: 0.48, tier: 2, breed: "golden", msg: "" },
-        { side: 1, z: 0.66, tier: 2, breed: "spotted", msg: "" },
-        { side: 1, z: 0.82, tier: 2, breed: "husky", msg: "" }
-      ];
+      // 3) Pack all 3 tiers of the stadium stands with ~60 cheering puppies!
+      const stadiumSeats = [];
+      const allBreeds = ["golden", "pug", "spotted", "husky"];
+      const cheerMsgs = {
+        "-1_1_0.56": "¡Tú puedes! 🐾",
+        "-1_0_0.77": "¡Dale Snoopy! 💖",
+        "1_1_0.56": "¡Apágalos! 💥",
+        "1_0_0.77": "¡Sííí! 🎉"
+      };
+      for (const side of [-1, 1]) {
+        for (let tier = 0; tier < 3; tier++) {
+          const zOffset = tier * 0.03 + (side === 1 ? 0.015 : 0);
+          for (let idx = 0; idx < 10; idx++) {
+            const z = 0.28 + idx * 0.068 + zOffset;
+            if (z > 0.96) continue;
+            const breed = allBreeds[(idx + tier + (side === 1 ? 2 : 0)) % allBreeds.length];
+            const msgKey = `${side}_${tier}_${(0.28 + idx * 0.07).toFixed(2)}`;
+            stadiumSeats.push({
+              side,
+              z,
+              tier,
+              breed,
+              msg: cheerMsgs[msgKey] || (idx === 4 && tier === 1 ? (side < 0 ? "¡Tú puedes! 🐾" : "¡Apágalos! 💥") : idx === 7 && tier === 0 ? (side < 0 ? "¡Dale Snoopy! 💖" : "¡Sííí! 🎉") : "")
+            });
+          }
+        }
+      }
 
       for (const s of stadiumSeats) {
         const tNorm = (s.z - zFront) / (zBack - zFront);
