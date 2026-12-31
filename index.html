@@ -839,6 +839,10 @@
 
       const pupBreeds = ["golden", "spotted", "pug", "husky"];
       const pupBreed = pupBreeds[Math.floor(Math.random() * pupBreeds.length)];
+      const spotChoices = (type === "apartment" || type === "duplex")
+        ? ["balcony", "window", "outside", "doghouse"]
+        : ["outside", "doghouse", "window"];
+      const pupSpot = spotChoices[Math.floor(Math.random() * spotChoices.length)];
 
       return {
         x: xPos,
@@ -847,6 +851,7 @@
         type,
         color,
         pupBreed,
+        pupSpot,
         pupColor: pupColors[Math.floor(Math.random() * pupColors.length)],
         rescued: false,
         happyJump: 0
@@ -1495,7 +1500,61 @@
       }
       const jump = h.rescued ? Math.sin(h.happyJump * Math.PI) * 14 : 0;
       const pupBaseY = getRoadY(h.x + h.w + 18) - 10;
-      drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump, h.pupBreed);
+
+      if (h.pupSpot === "doghouse") {
+        // Mini doghouse right next to the house + puppy in front of it
+        const dhX = h.x + h.w + 4;
+        const dhY = getRoadY(dhX + 16) - 10;
+        gCtx.fillStyle = "#a81d46";
+        gCtx.strokeStyle = "#241226";
+        gCtx.lineWidth = 1.4;
+        gCtx.fillRect(dhX, dhY - 22, 30, 22);
+        gCtx.strokeRect(dhX, dhY - 22, 30, 22);
+        // Doghouse doorway
+        gCtx.fillStyle = "#1f0e1c";
+        gCtx.beginPath();
+        gCtx.arc(dhX + 15, dhY - 8, 7, Math.PI, 0);
+        gCtx.lineTo(dhX + 22, dhY);
+        gCtx.lineTo(dhX + 8, dhY);
+        gCtx.closePath();
+        gCtx.fill();
+        // Snowy roof on doghouse
+        gCtx.fillStyle = "#f5eff8";
+        gCtx.beginPath();
+        gCtx.moveTo(dhX - 4, dhY - 21);
+        gCtx.lineTo(dhX + 15, dhY - 34);
+        gCtx.lineTo(dhX + 34, dhY - 21);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+
+        drawPuppy(dhX + 14, dhY, h.pupColor, h.rescued, jump, h.pupBreed);
+      } else if (h.pupSpot === "balcony") {
+        // Balcony on upper floor
+        const balX = h.x + h.w - 40;
+        const balY = topY + 38;
+        drawPuppy(balX + 18, balY, h.pupColor, h.rescued, jump * 0.7, h.pupBreed);
+        // Balcony floor & railing in front of puppy's paws
+        gCtx.fillStyle = "#3c2138";
+        gCtx.fillRect(balX, balY - 2, 36, 5);
+        gCtx.strokeStyle = "#f0c96a";
+        gCtx.lineWidth = 1.4;
+        gCtx.strokeRect(balX + 1, balY - 12, 34, 10);
+        for (let rx = balX + 7; rx < balX + 34; rx += 7) {
+          gCtx.beginPath();
+          gCtx.moveTo(rx, balY - 12);
+          gCtx.lineTo(rx, balY - 2);
+          gCtx.stroke();
+        }
+      } else if (h.pupSpot === "window") {
+        // Puppy peeking out of the glowing window!
+        const wx = h.x + 14;
+        const wy = topY + 20;
+        drawPuppy(wx + 11, wy + 22, h.pupColor, h.rescued, jump * 0.5, h.pupBreed);
+      } else {
+        // Sitting outside on the snowy sidewalk
+        drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump, h.pupBreed);
+      }
     }
 
     function gameLoop(ts) {
