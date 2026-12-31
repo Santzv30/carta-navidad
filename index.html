@@ -1892,7 +1892,7 @@
       ];
 
       for (const s of stadiumSeats) {
-        const tNorm = (s.z - zFront) / (zEnd - zFront);
+        const tNorm = (s.z - zFront) / (zBack - zFront);
         const p = s.z * s.z;
         const baseRoadY = horizonY + p * (GH - horizonY);
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
