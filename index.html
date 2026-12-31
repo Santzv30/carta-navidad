@@ -812,15 +812,37 @@
     }));
 
     function spawnHouse(xPos) {
-      const houseColors = ["#6e254b", "#2a4d5c", "#512b58", "#7d2948"];
+      const types = ["cottage", "apartment", "cabin", "duplex"];
+      const type = types[Math.floor(Math.random() * types.length)];
+      const houseColors = ["#6e254b", "#2a4d5c", "#512b58", "#7d2948", "#3b426b"];
+      const cabinColors = ["#6e3b2e", "#593026", "#7a4434"];
       const pupColors = ["#d99b66", "#c68b59", "#f2d0a4", "#b57b52"];
-      const w = 92;
-      const h = 76 + Math.floor(Math.random() * 16);
+
+      let w = 90;
+      let h = 76;
+      let color = houseColors[Math.floor(Math.random() * houseColors.length)];
+
+      if (type === "apartment") {
+        w = 88;
+        h = 118 + Math.floor(Math.random() * 20);
+      } else if (type === "duplex") {
+        w = 108;
+        h = 96 + Math.floor(Math.random() * 14);
+      } else if (type === "cabin") {
+        w = 86;
+        h = 74;
+        color = cabinColors[Math.floor(Math.random() * cabinColors.length)];
+      } else {
+        w = 86;
+        h = 72 + Math.floor(Math.random() * 12);
+      }
+
       return {
         x: xPos,
         w,
         h,
-        color: houseColors[Math.floor(Math.random() * houseColors.length)],
+        type,
+        color,
         pupColor: pupColors[Math.floor(Math.random() * pupColors.length)],
         rescued: false,
         happyJump: 0
@@ -1174,41 +1196,111 @@
       gCtx.restore();
     }
 
+    function drawBuildingWindow(x, y, w, h, lit) {
+      gCtx.fillStyle = lit ? "#ffd166" : "#24172b";
+      gCtx.fillRect(x, y, w, h);
+      gCtx.strokeStyle = "#fff5f8";
+      gCtx.lineWidth = 1.5;
+      gCtx.strokeRect(x, y, w, h);
+      gCtx.beginPath();
+      gCtx.moveTo(x + w / 2, y);
+      gCtx.lineTo(x + w / 2, y + h);
+      gCtx.moveTo(x, y + h / 2);
+      gCtx.lineTo(x + w, y + h / 2);
+      gCtx.stroke();
+    }
+
     function drawHouseAndPuppy(h, dt) {
       const baseY = getRoadY(h.x + h.w / 2) - 10;
       const topY = baseY - h.h;
 
-      // House body
+      // Building body
       gCtx.fillStyle = h.color;
       gCtx.strokeStyle = "#120810";
       gCtx.lineWidth = 2.4;
       gCtx.fillRect(h.x, topY, h.w, h.h);
       gCtx.strokeRect(h.x, topY, h.w, h.h);
 
-      // Snowy pitched roof
-      gCtx.fillStyle = "#fff7fa";
-      gCtx.beginPath();
-      gCtx.moveTo(h.x - 8, topY + 2);
-      gCtx.lineTo(h.x + h.w / 2, topY - 28);
-      gCtx.lineTo(h.x + h.w + 8, topY + 2);
-      gCtx.closePath();
-      gCtx.fill();
-      gCtx.stroke();
+      if (h.type === "apartment") {
+        // Flat snowy parapet roof
+        gCtx.fillStyle = "#fff7fa";
+        gCtx.fillRect(h.x - 4, topY - 8, h.w + 8, 10);
+        gCtx.strokeRect(h.x - 4, topY - 8, h.w + 8, 10);
 
-      // Window (warm golden glow when rescued)
-      const wx = h.x + 14;
-      const wy = topY + 20;
-      gCtx.fillStyle = h.rescued ? "#ffd166" : "#2b192c";
-      gCtx.fillRect(wx, wy, 22, 22);
-      gCtx.strokeStyle = "#fff5f8";
-      gCtx.lineWidth = 1.6;
-      gCtx.strokeRect(wx, wy, 22, 22);
+        // 2 floors of glowing apartment windows (2x2 grid)
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 2; col++) {
+            drawBuildingWindow(h.x + 14 + col * 38, topY + 14 + row * 32, 22, 20, h.rescued);
+          }
+        }
+        // Double glass lobby door
+        gCtx.fillStyle = h.rescued ? "#ffd166" : "#361626";
+        gCtx.fillRect(h.x + h.w / 2 - 12, baseY - 32, 24, 32);
+        gCtx.strokeStyle = "#fff5f8";
+        gCtx.strokeRect(h.x + h.w / 2 - 12, baseY - 32, 24, 32);
+      } else if (h.type === "duplex") {
+        // Wide two-story house with snowy hip roof
+        gCtx.fillStyle = "#fff7fa";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 8, topY + 2);
+        gCtx.lineTo(h.x + 18, topY - 24);
+        gCtx.lineTo(h.x + h.w - 18, topY - 24);
+        gCtx.lineTo(h.x + h.w + 8, topY + 2);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
 
-      // Door
-      gCtx.fillStyle = "#361626";
-      gCtx.fillRect(h.x + h.w - 30, baseY - 36, 18, 36);
+        // Upstairs windows
+        drawBuildingWindow(h.x + 16, topY + 14, 22, 20, h.rescued);
+        drawBuildingWindow(h.x + h.w - 38, topY + 14, 22, 20, h.rescued);
+        // Downstairs window + door
+        drawBuildingWindow(h.x + 16, baseY - 38, 22, 20, h.rescued);
+        gCtx.fillStyle = "#361626";
+        gCtx.fillRect(h.x + h.w - 34, baseY - 38, 20, 38);
+      } else if (h.type === "cabin") {
+        // Steep A-frame snowy cabin roof + chimney
+        gCtx.fillStyle = "#4d232b";
+        gCtx.fillRect(h.x + h.w - 22, topY - 36, 12, 22);
+        gCtx.fillStyle = "#fff7fa";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 10, topY + 4);
+        gCtx.lineTo(h.x + h.w / 2, topY - 40);
+        gCtx.lineTo(h.x + h.w + 10, topY + 4);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
 
-      // Noisy firework above house until Snoopy extinguishes it!
+        // Round attic window
+        gCtx.fillStyle = h.rescued ? "#ffd166" : "#24172b";
+        gCtx.beginPath();
+        gCtx.arc(h.x + h.w / 2, topY - 14, 7, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.strokeStyle = "#fff5f8";
+        gCtx.stroke();
+
+        // Cabin window + wooden door
+        drawBuildingWindow(h.x + 14, topY + 20, 20, 20, h.rescued);
+        gCtx.fillStyle = "#361626";
+        gCtx.fillRect(h.x + h.w - 30, baseY - 36, 18, 36);
+      } else {
+        // Classic cozy cottage with chimney & pitched roof
+        gCtx.fillStyle = "#5c2735";
+        gCtx.fillRect(h.x + 14, topY - 30, 12, 20);
+        gCtx.fillStyle = "#fff7fa";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 8, topY + 2);
+        gCtx.lineTo(h.x + h.w / 2, topY - 28);
+        gCtx.lineTo(h.x + h.w + 8, topY + 2);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+
+        drawBuildingWindow(h.x + 14, topY + 20, 22, 22, h.rescued);
+        gCtx.fillStyle = "#361626";
+        gCtx.fillRect(h.x + h.w - 30, baseY - 36, 18, 36);
+      }
+
+      // Noisy firework above building until Snoopy extinguishes it!
       if (!h.rescued) {
         drawNoisyFirework(h.x + h.w / 2, topY - 48);
       }
