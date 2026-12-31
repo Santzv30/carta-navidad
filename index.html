@@ -871,7 +871,7 @@
       }
     }
 
-    let gamePhase = "rescue"; // "rescue" | "boss"
+    let gamePhase = "rescue"; // "rescue" | "boss" | "finale"
     let bossCarX = GW / 2;
     let bossTargetX = GW / 2;
     let bossCrushed = 0;
@@ -880,6 +880,11 @@
     let bossSpawnTimer = 0;
     let bossRoadScroll = 0;
     let keysDown = {};
+    let finaleTime = 0;
+    let finaleFired = 0;
+    let finaleShots = [];
+    let factoryExploded = false;
+    let finaleDone = false;
 
     function resetMiniGame() {
       gamePhase = "rescue";
@@ -1223,6 +1228,10 @@
         gCtx.moveTo(-6, -15);
         gCtx.lineTo(6, -15);
         gCtx.stroke();
+
+        // Reset stroke to dark plum before drawing head!
+        gCtx.strokeStyle = "#241226";
+        gCtx.lineWidth = 1.5;
 
         // Head
         gCtx.fillStyle = coat;
@@ -1842,9 +1851,13 @@
           bossRockets.splice(i, 1);
 
           if (bossCrushed >= TARGET_BOSS) {
-            gameScoreEl.textContent = "🎉 ¡FELIZ 2027, MI ANI! Abriendo tu carta...";
-            spawnQuietStars(GW / 2, 220);
-            setTimeout(showLetterCard, 1200);
+            gamePhase = "finale";
+            finaleTime = 0;
+            finaleFired = 0;
+            finaleShots = [];
+            factoryExploded = false;
+            finaleDone = false;
+            gameScoreEl.textContent = "🚀 ¡Lanzando todos los cohetes a la fábrica!";
           }
           continue;
         }
@@ -1856,6 +1869,147 @@
 
       // Draw Snoopy's car from behind
       drawRearSnoopyCar(bossCarX, 362, tilt);
+    }
+
+    function drawFireworksFactory(cx, baseY, shakeX) {
+      gCtx.save();
+      gCtx.translate(cx + shakeX, baseY);
+
+      // Smokestacks
+      gCtx.fillStyle = "#3d2236";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 1.8;
+      gCtx.fillRect(-52, -95, 16, 40);
+      gCtx.strokeRect(-52, -95, 16, 40);
+      gCtx.fillRect(36, -95, 16, 40);
+      gCtx.strokeRect(36, -95, 16, 40);
+
+      // Main factory building
+      gCtx.fillStyle = "#4f2544";
+      gCtx.fillRect(-74, -64, 148, 64);
+      gCtx.strokeRect(-74, -64, 148, 64);
+
+      // Sawtooth industrial roof
+      gCtx.fillStyle = "#2c1429";
+      gCtx.beginPath();
+      gCtx.moveTo(-76, -64);
+      gCtx.lineTo(-44, -82);
+      gCtx.lineTo(-44, -64);
+      gCtx.lineTo(-10, -82);
+      gCtx.lineTo(-10, -64);
+      gCtx.lineTo(24, -82);
+      gCtx.lineTo(24, -64);
+      gCtx.lineTo(58, -82);
+      gCtx.lineTo(76, -64);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Sign: "COHETES S.A."
+      gCtx.fillStyle = "#f0c96a";
+      gCtx.fillRect(-54, -54, 108, 20);
+      gCtx.strokeRect(-54, -54, 108, 20);
+      gCtx.fillStyle = "#8f1136";
+      gCtx.font = "bold 11px Quicksand, sans-serif";
+      gCtx.textAlign = "center";
+      gCtx.fillText("COHETES S.A.", 0, -40);
+
+      // Big factory door
+      gCtx.fillStyle = "#1c0e1c";
+      gCtx.fillRect(-18, -28, 36, 28);
+
+      gCtx.restore();
+    }
+
+    function runFinaleStage(dt) {
+      finaleTime += dt;
+      const horizonY = 148;
+      const roadTopW = 100;
+      const roadBotW = 620;
+
+      // Mountains & road
+      drawMountain(140, horizonY, 220, 90);
+      drawMountain(660, horizonY, 220, 85);
+
+      gCtx.fillStyle = "#e8e2f0";
+      gCtx.fillRect(0, horizonY, GW, GH - horizonY);
+
+      gCtx.fillStyle = "#1c1826";
+      gCtx.beginPath();
+      gCtx.moveTo(GW / 2 - roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 + roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
+      gCtx.lineTo(GW / 2 - roadBotW / 2, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Center dashes
+      gCtx.fillStyle = "#f0c96a";
+      for (let i = 0; i < 7; i++) {
+        const z = (i / 7) * (i / 7);
+        gCtx.fillRect(GW / 2 - (2 + z * 6) / 2, horizonY + z * (GH - horizonY), 2 + z * 6, 4 + z * 16);
+      }
+
+      // Draw factory before it explodes
+      if (!factoryExploded) {
+        const shake = finaleShots.length > 0 ? Math.sin(finaleTime * 55) * 4 : 0;
+        drawFireworksFactory(GW / 2, horizonY + 8, shake);
+      }
+
+      // Center Snoopy's car smoothly
+      bossCarX += (GW / 2 - bossCarX) * Math.min(1, dt * 6);
+
+      // Rapid-fire all 10 collected rockets at the factory!
+      if (finaleFired < 10 && finaleTime > 0.25 + finaleFired * 0.14) {
+        finaleFired++;
+        finaleShots.push({
+          x: bossCarX + (Math.random() - 0.5) * 20,
+          y: 340,
+          targetX: GW / 2 + (Math.random() - 0.5) * 90,
+          targetY: horizonY - 24 + (Math.random() - 0.5) * 30,
+          t: 0
+        });
+        playHappyPuppyChime();
+      }
+
+      // Animate rockets flying into the factory
+      for (let i = finaleShots.length - 1; i >= 0; i--) {
+        const s = finaleShots[i];
+        s.t += dt * 1.9;
+        const curX = s.x + (s.targetX - s.x) * s.t;
+        const curY = s.y + (s.targetY - s.y) * s.t - Math.sin(s.t * Math.PI) * 55;
+        const sc = 1.1 - s.t * 0.55;
+
+        gCtx.save();
+        gCtx.translate(curX, curY);
+        gCtx.scale(sc, sc);
+        drawNoisyFirework(0, 0);
+        gCtx.restore();
+
+        if (s.t >= 1) {
+          spawnQuietStars(s.targetX, s.targetY);
+          finaleShots.splice(i, 1);
+        }
+      }
+
+      // Big factory explosion at t = 2.0s!
+      if (!factoryExploded && finaleTime >= 2.0) {
+        factoryExploded = true;
+        gameScoreEl.textContent = "💥 ¡Fábrica destruida! ¡Feliz 2027, mi Ani!";
+        for (let k = 0; k < 5; k++) {
+          spawnQuietStars(GW / 2 + (k - 2) * 38, horizonY - 25 + (k % 2) * 18);
+        }
+        popups.push({ x: GW / 2, y: horizonY - 40, text: "💥 ¡ADIÓS COHETES! 🎉", color: "#fae3a0", life: 1.8 });
+      }
+
+      // Draw Snoopy's car cheering
+      drawRearSnoopyCar(bossCarX, 362, 0);
+
+      // Transition to letter at t = 3.8s
+      if (!finaleDone && finaleTime >= 3.8) {
+        finaleDone = true;
+        showLetterCard();
+      }
     }
 
     function gameLoop(ts) {
@@ -1900,7 +2054,9 @@
         gCtx.fill();
       }
 
-      if (gamePhase === "boss") {
+      if (gamePhase === "finale") {
+        runFinaleStage(dt);
+      } else if (gamePhase === "boss") {
         runBossStage(dt);
       } else {
 
