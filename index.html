@@ -1070,23 +1070,38 @@
     }
 
     function drawMountain(x, baseY, w, h) {
-      // Mountain body
-      gCtx.fillStyle = "#191533";
+      // Left shadow slope
+      gCtx.fillStyle = "#17132e";
       gCtx.beginPath();
       gCtx.moveTo(x - w / 2, baseY);
-      gCtx.lineTo(x, baseY - h);
-      gCtx.lineTo(x + w / 2, baseY);
+      gCtx.quadraticCurveTo(x - w * 0.14, baseY - h * 0.65, x, baseY - h);
+      gCtx.lineTo(x + w * 0.05, baseY);
       gCtx.closePath();
       gCtx.fill();
 
-      // Snow cap
-      gCtx.fillStyle = "#e8e3f5";
+      // Right moonlit slope
+      gCtx.fillStyle = "#241d42";
       gCtx.beginPath();
       gCtx.moveTo(x, baseY - h);
-      gCtx.lineTo(x - w * 0.17, baseY - h * 0.64);
-      gCtx.lineTo(x - w * 0.05, baseY - h * 0.72);
-      gCtx.lineTo(x + w * 0.06, baseY - h * 0.62);
-      gCtx.lineTo(x + w * 0.17, baseY - h * 0.66);
+      gCtx.quadraticCurveTo(x + w * 0.16, baseY - h * 0.62, x + w / 2, baseY);
+      gCtx.lineTo(x - w * 0.02, baseY);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Soft curved snow cap (left cool, right bright)
+      gCtx.fillStyle = "#d5cee8";
+      gCtx.beginPath();
+      gCtx.moveTo(x, baseY - h);
+      gCtx.lineTo(x - w * 0.18, baseY - h * 0.62);
+      gCtx.quadraticCurveTo(x - w * 0.06, baseY - h * 0.68, x + w * 0.02, baseY - h * 0.62);
+      gCtx.closePath();
+      gCtx.fill();
+
+      gCtx.fillStyle = "#f4f0fa";
+      gCtx.beginPath();
+      gCtx.moveTo(x, baseY - h);
+      gCtx.lineTo(x + w * 0.02, baseY - h * 0.62);
+      gCtx.quadraticCurveTo(x + w * 0.1, baseY - h * 0.69, x + w * 0.18, baseY - h * 0.64);
       gCtx.closePath();
       gCtx.fill();
     }
@@ -1152,10 +1167,16 @@
       gCtx.save();
       gCtx.translate(x + shake, py);
 
+      // Soft ground shadow
+      gCtx.fillStyle = "rgba(18, 8, 22, 0.22)";
+      gCtx.beginPath();
+      gCtx.ellipse(0, jumpOffset, 10, 3, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
       // Cute sitting puppy body
       gCtx.fillStyle = coat;
-      gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 1.8;
+      gCtx.strokeStyle = "#241226";
+      gCtx.lineWidth = 1.5;
       gCtx.beginPath();
       gCtx.ellipse(2, -9, 9, 8.5, -0.15, 0, Math.PI * 2);
       gCtx.fill();
@@ -1235,9 +1256,9 @@
         gCtx.stroke();
       }
 
-      // Expressive eye
+      // Expressive eye with sparkle
       if (rescued) {
-        gCtx.strokeStyle = "#120810";
+        gCtx.strokeStyle = "#241226";
         gCtx.lineWidth = 1.6;
         gCtx.beginPath();
         gCtx.arc(-3.5, -24, 2, Math.PI, 0);
@@ -1245,7 +1266,11 @@
       } else {
         gCtx.fillStyle = "#120810";
         gCtx.beginPath();
-        gCtx.arc(-3.5, -24, 1.6, 0, Math.PI * 2);
+        gCtx.arc(-3.5, -24, 1.9, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = "#ffffff";
+        gCtx.beginPath();
+        gCtx.arc(-4.1, -24.6, 0.7, 0, Math.PI * 2);
         gCtx.fill();
       }
 
@@ -1307,10 +1332,14 @@
     }
 
     function drawBuildingWindow(x, y, w, h, lit) {
-      gCtx.fillStyle = lit ? "#ffd166" : "#24172b";
+      // Warm sill
+      gCtx.fillStyle = "#e8dce6";
+      gCtx.fillRect(x - 2, y + h, w + 4, 3);
+
+      gCtx.fillStyle = lit ? "#ffd166" : "#3a253d";
       gCtx.fillRect(x, y, w, h);
-      gCtx.strokeStyle = "#fff5f8";
-      gCtx.lineWidth = 1.5;
+      gCtx.strokeStyle = "#f7edf5";
+      gCtx.lineWidth = 1.4;
       gCtx.strokeRect(x, y, w, h);
       gCtx.beginPath();
       gCtx.moveTo(x + w / 2, y);
@@ -1320,94 +1349,139 @@
       gCtx.stroke();
     }
 
+    function drawDoor(x, baseY, w, h, lit) {
+      // Door frame
+      gCtx.fillStyle = "#4d2334";
+      gCtx.fillRect(x, baseY - h, w, h);
+      gCtx.strokeStyle = "#e8dce6";
+      gCtx.lineWidth = 1.4;
+      gCtx.strokeRect(x, baseY - h, w, h);
+      // Little warm door window + gold knob
+      gCtx.fillStyle = lit ? "#ffd166" : "#3a253d";
+      gCtx.fillRect(x + 4, baseY - h + 5, w - 8, 9);
+      gCtx.fillStyle = "#f0c96a";
+      gCtx.beginPath();
+      gCtx.arc(x + w - 4, baseY - h / 2 + 2, 1.8, 0, Math.PI * 2);
+      gCtx.fill();
+      // Porch step
+      gCtx.fillStyle = "#d9cfe0";
+      gCtx.fillRect(x - 3, baseY - 3, w + 6, 4);
+    }
+
     function drawHouseAndPuppy(h, dt) {
       const baseY = getRoadY(h.x + h.w / 2) - 10;
       const topY = baseY - h.h;
 
-      // Building body
+      // Soft ground shadow
+      gCtx.fillStyle = "rgba(18, 8, 22, 0.25)";
+      gCtx.fillRect(h.x + 4, baseY - 2, h.w - 4, 5);
+
+      // Building body with subtle shading
       gCtx.fillStyle = h.color;
-      gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 2.4;
+      gCtx.strokeStyle = "#241226";
+      gCtx.lineWidth = 1.6;
       gCtx.fillRect(h.x, topY, h.w, h.h);
       gCtx.strokeRect(h.x, topY, h.w, h.h);
 
-      if (h.type === "apartment") {
-        // Flat snowy parapet roof
-        gCtx.fillStyle = "#fff7fa";
-        gCtx.fillRect(h.x - 4, topY - 8, h.w + 8, 10);
-        gCtx.strokeRect(h.x - 4, topY - 8, h.w + 8, 10);
+      // Subtle right-side depth shadow
+      gCtx.fillStyle = "rgba(10, 4, 15, 0.16)";
+      gCtx.fillRect(h.x + h.w - 14, topY, 14, h.h);
 
-        // 2 floors of glowing apartment windows (2x2 grid)
+      if (h.type === "apartment") {
+        // Cornice + snowy parapet roof
+        gCtx.fillStyle = "#3c2138";
+        gCtx.fillRect(h.x - 4, topY - 4, h.w + 8, 6);
+        gCtx.fillStyle = "#f5eff8";
+        gCtx.beginPath();
+        gCtx.roundRect(h.x - 5, topY - 11, h.w + 10, 8, 4);
+        gCtx.fill();
+
         for (let row = 0; row < 2; row++) {
           for (let col = 0; col < 2; col++) {
             drawBuildingWindow(h.x + 14 + col * 38, topY + 14 + row * 32, 22, 20, h.rescued);
           }
         }
-        // Double glass lobby door
-        gCtx.fillStyle = h.rescued ? "#ffd166" : "#361626";
-        gCtx.fillRect(h.x + h.w / 2 - 12, baseY - 32, 24, 32);
-        gCtx.strokeStyle = "#fff5f8";
-        gCtx.strokeRect(h.x + h.w / 2 - 12, baseY - 32, 24, 32);
+        drawDoor(h.x + h.w / 2 - 11, baseY, 22, 32, h.rescued);
       } else if (h.type === "duplex") {
-        // Wide two-story house with snowy hip roof
-        gCtx.fillStyle = "#fff7fa";
+        // Slate roof + snowy cap
+        gCtx.fillStyle = "#422138";
         gCtx.beginPath();
-        gCtx.moveTo(h.x - 8, topY + 2);
+        gCtx.moveTo(h.x - 9, topY + 3);
         gCtx.lineTo(h.x + 18, topY - 24);
         gCtx.lineTo(h.x + h.w - 18, topY - 24);
-        gCtx.lineTo(h.x + h.w + 8, topY + 2);
+        gCtx.lineTo(h.x + h.w + 9, topY + 3);
         gCtx.closePath();
         gCtx.fill();
         gCtx.stroke();
 
-        // Upstairs windows
+        gCtx.fillStyle = "#f5eff8";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 8, topY);
+        gCtx.lineTo(h.x + 18, topY - 26);
+        gCtx.lineTo(h.x + h.w - 18, topY - 26);
+        gCtx.lineTo(h.x + h.w + 8, topY);
+        gCtx.quadraticCurveTo(h.x + h.w / 2, topY - 6, h.x - 8, topY);
+        gCtx.fill();
+
         drawBuildingWindow(h.x + 16, topY + 14, 22, 20, h.rescued);
         drawBuildingWindow(h.x + h.w - 38, topY + 14, 22, 20, h.rescued);
-        // Downstairs window + door
         drawBuildingWindow(h.x + 16, baseY - 38, 22, 20, h.rescued);
-        gCtx.fillStyle = "#361626";
-        gCtx.fillRect(h.x + h.w - 34, baseY - 38, 20, 38);
+        drawDoor(h.x + h.w - 34, baseY, 20, 36, h.rescued);
       } else if (h.type === "cabin") {
-        // Steep A-frame snowy cabin roof + chimney
-        gCtx.fillStyle = "#4d232b";
+        // Chimney
+        gCtx.fillStyle = "#5c2735";
         gCtx.fillRect(h.x + h.w - 22, topY - 36, 12, 22);
-        gCtx.fillStyle = "#fff7fa";
+        // Steep wooden cabin roof + snow
+        gCtx.fillStyle = "#422126";
         gCtx.beginPath();
-        gCtx.moveTo(h.x - 10, topY + 4);
+        gCtx.moveTo(h.x - 10, topY + 5);
         gCtx.lineTo(h.x + h.w / 2, topY - 40);
-        gCtx.lineTo(h.x + h.w + 10, topY + 4);
+        gCtx.lineTo(h.x + h.w + 10, topY + 5);
         gCtx.closePath();
         gCtx.fill();
         gCtx.stroke();
 
+        gCtx.fillStyle = "#f5eff8";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 10, topY + 1);
+        gCtx.lineTo(h.x + h.w / 2, topY - 42);
+        gCtx.lineTo(h.x + h.w + 10, topY + 1);
+        gCtx.quadraticCurveTo(h.x + h.w / 2, topY - 5, h.x - 10, topY + 1);
+        gCtx.fill();
+
         // Round attic window
-        gCtx.fillStyle = h.rescued ? "#ffd166" : "#24172b";
+        gCtx.fillStyle = h.rescued ? "#ffd166" : "#3a253d";
         gCtx.beginPath();
         gCtx.arc(h.x + h.w / 2, topY - 14, 7, 0, Math.PI * 2);
         gCtx.fill();
-        gCtx.strokeStyle = "#fff5f8";
+        gCtx.strokeStyle = "#f7edf5";
         gCtx.stroke();
 
-        // Cabin window + wooden door
         drawBuildingWindow(h.x + 14, topY + 20, 20, 20, h.rescued);
-        gCtx.fillStyle = "#361626";
-        gCtx.fillRect(h.x + h.w - 30, baseY - 36, 18, 36);
+        drawDoor(h.x + h.w - 30, baseY, 18, 34, h.rescued);
       } else {
-        // Classic cozy cottage with chimney & pitched roof
+        // Classic cottage with chimney, slate overhang & snow cap
         gCtx.fillStyle = "#5c2735";
         gCtx.fillRect(h.x + 14, topY - 30, 12, 20);
-        gCtx.fillStyle = "#fff7fa";
+        gCtx.fillStyle = "#422138";
         gCtx.beginPath();
-        gCtx.moveTo(h.x - 8, topY + 2);
+        gCtx.moveTo(h.x - 9, topY + 4);
         gCtx.lineTo(h.x + h.w / 2, topY - 28);
-        gCtx.lineTo(h.x + h.w + 8, topY + 2);
+        gCtx.lineTo(h.x + h.w + 9, topY + 4);
         gCtx.closePath();
         gCtx.fill();
         gCtx.stroke();
 
+        gCtx.fillStyle = "#f5eff8";
+        gCtx.beginPath();
+        gCtx.moveTo(h.x - 8, topY);
+        gCtx.lineTo(h.x + h.w / 2, topY - 30);
+        gCtx.lineTo(h.x + h.w + 8, topY);
+        gCtx.quadraticCurveTo(h.x + h.w / 2, topY - 5, h.x - 8, topY);
+        gCtx.fill();
+
         drawBuildingWindow(h.x + 14, topY + 20, 22, 22, h.rescued);
-        gCtx.fillStyle = "#361626";
-        gCtx.fillRect(h.x + h.w - 30, baseY - 36, 18, 36);
+        drawDoor(h.x + h.w - 30, baseY, 18, 34, h.rescued);
       }
 
       // Noisy firework above building until Snoopy extinguishes it!
@@ -1415,7 +1489,7 @@
         drawNoisyFirework(h.x + h.w / 2, topY - 48);
       }
 
-      // Smooth one-shot celebratory hop when rescued (no jitter!)
+      // Smooth one-shot celebratory hop when rescued
       if (h.rescued && h.happyJump < 1) {
         h.happyJump = Math.min(1, h.happyJump + dt * 1.8);
       }
@@ -1431,10 +1505,11 @@
       lastTime = ts;
       gameTime += dt;
 
-      // Starry night sky
+      // Starry twilight sky with warm horizon glow
       const sky = gCtx.createLinearGradient(0, 0, 0, GH);
-      sky.addColorStop(0, "#0b0d22");
-      sky.addColorStop(1, "#291436");
+      sky.addColorStop(0, "#090b1e");
+      sky.addColorStop(0.65, "#1e1333");
+      sky.addColorStop(1, "#38193b");
       gCtx.fillStyle = sky;
       gCtx.fillRect(0, 0, GW, GH);
 
