@@ -1806,23 +1806,40 @@
       }
     }
 
-    function runBossStage(dt) {
-      // Horizon & 3D perspective road
-      const horizonY = 148;
-      const roadTopW = 100;
-      const roadBotW = 620;
+    function drawPerspectiveValley(horizonY, roadTopW, roadBotW, scrolling) {
+      // Distant mountains below the moon
+      drawMountain(130, horizonY, 220, 82);
+      drawMountain(400, horizonY, 260, 94);
+      drawMountain(670, horizonY, 220, 78);
 
-      // Distant mountains on horizon
-      drawMountain(140, horizonY, 220, 90);
-      drawMountain(410, horizonY, 260, 105);
-      drawMountain(660, horizonY, 220, 85);
-
-      // Snowy ground beside road
-      gCtx.fillStyle = "#e8e2f0";
+      // Rich twilight snowy ground gradient (no stark flat white sheet!)
+      const snowGrad = gCtx.createLinearGradient(0, horizonY, 0, GH);
+      snowGrad.addColorStop(0, "#2b2347");
+      snowGrad.addColorStop(0.45, "#46396b");
+      snowGrad.addColorStop(1, "#706094");
+      gCtx.fillStyle = snowGrad;
       gCtx.fillRect(0, horizonY, GW, GH - horizonY);
 
+      // Soft snowy drifts along the roadside
+      gCtx.fillStyle = "rgba(235, 228, 248, 0.25)";
+      gCtx.beginPath();
+      gCtx.moveTo(0, horizonY + 35);
+      gCtx.quadraticCurveTo(180, horizonY + 15, GW / 2 - roadTopW / 2, horizonY + 12);
+      gCtx.lineTo(GW / 2 - roadBotW / 2, GH);
+      gCtx.lineTo(0, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      gCtx.beginPath();
+      gCtx.moveTo(GW, horizonY + 35);
+      gCtx.quadraticCurveTo(GW - 180, horizonY + 15, GW / 2 + roadTopW / 2, horizonY + 12);
+      gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
+      gCtx.lineTo(GW, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
       // 3D perspective asphalt road
-      gCtx.fillStyle = "#1c1826";
+      gCtx.fillStyle = "#191524";
       gCtx.beginPath();
       gCtx.moveTo(GW / 2 - roadTopW / 2, horizonY);
       gCtx.lineTo(GW / 2 + roadTopW / 2, horizonY);
@@ -1831,7 +1848,7 @@
       gCtx.closePath();
       gCtx.fill();
 
-      // Gold side lines
+      // Snowy curb + gold edge lines
       gCtx.strokeStyle = "#f0c96a";
       gCtx.lineWidth = 3;
       gCtx.beginPath();
@@ -1841,8 +1858,49 @@
       gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
       gCtx.stroke();
 
-      // Scrolling perspective center dashes
+      // Warm glowing streetlamps along both sides of the 3D road
+      const lampZs = [0.28, 0.56, 0.84];
+      for (const lz of lampZs) {
+        const z = scrolling ? ((lz + bossRoadScroll * 0.5) % 0.96) : lz;
+        const p = z * z;
+        const ly = horizonY + p * (GH - horizonY);
+        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+        const sc = 0.45 + p * 0.8;
+        [-1, 1].forEach((side) => {
+          const lx = GW / 2 + side * (halfRoad + 14 * sc);
+          // Lamp post
+          gCtx.strokeStyle = "#2b1d33";
+          gCtx.lineWidth = 2.5 * sc;
+          gCtx.beginPath();
+          gCtx.moveTo(lx, ly);
+          gCtx.lineTo(lx, ly - 46 * sc);
+          gCtx.stroke();
+          // Warm golden glow
+          const glow = gCtx.createRadialGradient(lx, ly - 46 * sc, 2 * sc, lx, ly - 46 * sc, 22 * sc);
+          glow.addColorStop(0, "rgba(255, 225, 130, 0.7)");
+          glow.addColorStop(1, "rgba(255, 225, 130, 0)");
+          gCtx.fillStyle = glow;
+          gCtx.beginPath();
+          gCtx.arc(lx, ly - 46 * sc, 22 * sc, 0, Math.PI * 2);
+          gCtx.fill();
+          gCtx.fillStyle = "#fff3c4";
+          gCtx.beginPath();
+          gCtx.arc(lx, ly - 46 * sc, 3.5 * sc, 0, Math.PI * 2);
+          gCtx.fill();
+        });
+      }
+    }
+
+    function runBossStage(dt) {
+      // Horizon & 3D perspective road
+      const horizonY = 148;
+      const roadTopW = 100;
+      const roadBotW = 620;
+
       bossRoadScroll = (bossRoadScroll + dt * 2.2) % 1;
+      drawPerspectiveValley(horizonY, roadTopW, roadBotW, true);
+
+      // Scrolling perspective center dashes
       gCtx.fillStyle = "#f0c96a";
       for (let i = 0; i < 7; i++) {
         const t = ((i + bossRoadScroll) / 7);
@@ -1975,21 +2033,7 @@
       const roadTopW = 100;
       const roadBotW = 620;
 
-      // Mountains & road
-      drawMountain(140, horizonY, 220, 90);
-      drawMountain(660, horizonY, 220, 85);
-
-      gCtx.fillStyle = "#e8e2f0";
-      gCtx.fillRect(0, horizonY, GW, GH - horizonY);
-
-      gCtx.fillStyle = "#1c1826";
-      gCtx.beginPath();
-      gCtx.moveTo(GW / 2 - roadTopW / 2, horizonY);
-      gCtx.lineTo(GW / 2 + roadTopW / 2, horizonY);
-      gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
-      gCtx.lineTo(GW / 2 - roadBotW / 2, GH);
-      gCtx.closePath();
-      gCtx.fill();
+      drawPerspectiveValley(horizonY, roadTopW, roadBotW, false);
 
       // Center dashes
       gCtx.fillStyle = "#f0c96a";
@@ -2078,22 +2122,22 @@
       gCtx.fillStyle = sky;
       gCtx.fillRect(0, 0, GW, GH);
 
-      // Moon with soft glow
-      const moonGlow = gCtx.createRadialGradient(690, 66, 18, 690, 66, 68);
-      moonGlow.addColorStop(0, "rgba(250, 227, 160, 0.34)");
+      // True Crescent Moon with soft glow (no dark circle overlap!)
+      const moonX = 695;
+      const moonY = 52;
+      const moonGlow = gCtx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 64);
+      moonGlow.addColorStop(0, "rgba(250, 227, 160, 0.32)");
       moonGlow.addColorStop(1, "rgba(250, 227, 160, 0)");
       gCtx.fillStyle = moonGlow;
       gCtx.beginPath();
-      gCtx.arc(690, 66, 68, 0, Math.PI * 2);
+      gCtx.arc(moonX, moonY, 64, 0, Math.PI * 2);
       gCtx.fill();
 
       gCtx.fillStyle = "#fae3a0";
       gCtx.beginPath();
-      gCtx.arc(690, 66, 24, 0, Math.PI * 2);
-      gCtx.fill();
-      gCtx.fillStyle = "#121029";
-      gCtx.beginPath();
-      gCtx.arc(699, 59, 21, 0, Math.PI * 2);
+      gCtx.arc(moonX, moonY, 22, 0.6, Math.PI * 1.65, false);
+      gCtx.bezierCurveTo(moonX - 2, moonY - 12, moonX - 2, moonY + 12, moonX + Math.cos(0.6) * 22, moonY + Math.sin(0.6) * 22);
+      gCtx.closePath();
       gCtx.fill();
 
       // Twinkling stars
