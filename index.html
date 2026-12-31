@@ -837,12 +837,16 @@
         h = 72 + Math.floor(Math.random() * 12);
       }
 
+      const pupBreeds = ["golden", "spotted", "pug", "husky"];
+      const pupBreed = pupBreeds[Math.floor(Math.random() * pupBreeds.length)];
+
       return {
         x: xPos,
         w,
         h,
         type,
         color,
+        pupBreed,
         pupColor: pupColors[Math.floor(Math.random() * pupColors.length)],
         rescued: false,
         happyJump: 0
@@ -1065,15 +1069,91 @@
       gCtx.restore();
     }
 
-    function drawPuppy(x, groundY, color, rescued, jumpOffset) {
+    function drawMountain(x, baseY, w, h) {
+      // Mountain body
+      gCtx.fillStyle = "#191533";
+      gCtx.beginPath();
+      gCtx.moveTo(x - w / 2, baseY);
+      gCtx.lineTo(x, baseY - h);
+      gCtx.lineTo(x + w / 2, baseY);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Snow cap
+      gCtx.fillStyle = "#e8e3f5";
+      gCtx.beginPath();
+      gCtx.moveTo(x, baseY - h);
+      gCtx.lineTo(x - w * 0.17, baseY - h * 0.64);
+      gCtx.lineTo(x - w * 0.05, baseY - h * 0.72);
+      gCtx.lineTo(x + w * 0.06, baseY - h * 0.62);
+      gCtx.lineTo(x + w * 0.17, baseY - h * 0.66);
+      gCtx.closePath();
+      gCtx.fill();
+    }
+
+    function drawBush(x, baseY, scale = 1) {
+      gCtx.save();
+      gCtx.translate(x, baseY);
+      gCtx.scale(scale, scale);
+
+      // Fluffy green bush puffs
+      gCtx.fillStyle = "#1f4d40";
+      gCtx.beginPath();
+      gCtx.arc(-9, -6, 8, 0, Math.PI * 2);
+      gCtx.arc(9, -6, 7.5, 0, Math.PI * 2);
+      gCtx.arc(0, -10, 10, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Little snow cap on bush
+      gCtx.fillStyle = "#f2edf8";
+      gCtx.beginPath();
+      gCtx.ellipse(0, -16, 7, 3, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Tiny ruby berries
+      gCtx.fillStyle = "#e0285d";
+      gCtx.beginPath();
+      gCtx.arc(-5, -8, 1.8, 0, Math.PI * 2);
+      gCtx.arc(6, -7, 1.8, 0, Math.PI * 2);
+      gCtx.arc(1, -4, 1.8, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.restore();
+    }
+
+    function drawPuppy(x, groundY, color, rescued, jumpOffset, breed = "golden") {
       const py = groundY - jumpOffset;
       const shake = rescued ? 0 : Math.sin(gameTime * 30 + x) * 1.6;
+
+      let coat = color;
+      let muzzle = "#fff5ea";
+      let earColor = "#5c3422";
+      let hasMask = false;
+      let hasSpots = false;
+      let pointyEars = false;
+
+      if (breed === "spotted") {
+        coat = "#ffffff";
+        muzzle = "#ffffff";
+        earColor = "#1a141d";
+        hasSpots = true;
+      } else if (breed === "pug") {
+        coat = "#ebd2a9";
+        muzzle = "#332624";
+        earColor = "#332624";
+        hasMask = true;
+      } else if (breed === "husky") {
+        coat = "#8d99ae";
+        muzzle = "#ffffff";
+        earColor = "#4a5568";
+        pointyEars = true;
+      }
 
       gCtx.save();
       gCtx.translate(x + shake, py);
 
-      // Cute sitting puppy body (side-profile facing left toward house/viewer)
-      gCtx.fillStyle = color;
+      // Cute sitting puppy body
+      gCtx.fillStyle = coat;
       gCtx.strokeStyle = "#120810";
       gCtx.lineWidth = 1.8;
       gCtx.beginPath();
@@ -1081,8 +1161,17 @@
       gCtx.fill();
       gCtx.stroke();
 
+      // Dalmatian spots on body
+      if (hasSpots) {
+        gCtx.fillStyle = "#1a141d";
+        gCtx.beginPath();
+        gCtx.arc(3, -10, 2.3, 0, Math.PI * 2);
+        gCtx.arc(7, -6, 1.7, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
       // Little front paws
-      gCtx.fillStyle = "#fff5ea";
+      gCtx.fillStyle = muzzle === "#332624" ? "#ebd2a9" : "#fff5ea";
       gCtx.beginPath();
       gCtx.ellipse(-5, -2.5, 4, 2.5, 0, 0, Math.PI * 2);
       gCtx.fill();
@@ -1097,7 +1186,7 @@
       gCtx.stroke();
 
       // Round puppy head
-      gCtx.fillStyle = color;
+      gCtx.fillStyle = coat;
       gCtx.strokeStyle = "#120810";
       gCtx.lineWidth = 1.8;
       gCtx.beginPath();
@@ -1105,27 +1194,48 @@
       gCtx.fill();
       gCtx.stroke();
 
-      // Cute cream muzzle/snout
-      gCtx.fillStyle = "#fff5ea";
+      // Pointy husky ears (drawn behind/on top of head)
+      if (pointyEars) {
+        gCtx.fillStyle = earColor;
+        gCtx.beginPath();
+        gCtx.moveTo(-6, -28);
+        gCtx.lineTo(-3, -36);
+        gCtx.lineTo(0, -29);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+        gCtx.beginPath();
+        gCtx.moveTo(2, -29);
+        gCtx.lineTo(6, -36);
+        gCtx.lineTo(8, -27);
+        gCtx.closePath();
+        gCtx.fill();
+        gCtx.stroke();
+      }
+
+      // Muzzle/snout
+      gCtx.fillStyle = muzzle;
       gCtx.beginPath();
-      gCtx.ellipse(-7.5, -20.5, 4.5, 3.4, 0, 0, Math.PI * 2);
+      gCtx.ellipse(hasMask ? -6.5 : -7.5, -20.5, 4.5, 3.4, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
       // Little black nose
       gCtx.fillStyle = "#120810";
       gCtx.beginPath();
-      gCtx.arc(-11, -21.5, 1.8, 0, Math.PI * 2);
+      gCtx.arc(-10.5, -21.5, 1.8, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Cute floppy ear
-      gCtx.fillStyle = "#5c3422";
-      gCtx.beginPath();
-      gCtx.ellipse(3.5, -20, 3.4, 6.2, -0.2, 0, Math.PI * 2);
-      gCtx.fill();
-      gCtx.stroke();
+      // Floppy ear (for non-husky breeds)
+      if (!pointyEars) {
+        gCtx.fillStyle = earColor;
+        gCtx.beginPath();
+        gCtx.ellipse(3.5, -20, 3.4, 6.2, -0.2, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+      }
 
-      // Expressive eye (happy ^ vs worried O)
+      // Expressive eye
       if (rescued) {
         gCtx.strokeStyle = "#120810";
         gCtx.lineWidth = 1.6;
@@ -1139,8 +1249,8 @@
         gCtx.fill();
       }
 
-      // Tail (wagging when happy, tucked when scared)
-      gCtx.strokeStyle = color;
+      // Tail
+      gCtx.strokeStyle = coat;
       gCtx.lineWidth = 3;
       gCtx.lineCap = "round";
       gCtx.beginPath();
@@ -1157,7 +1267,7 @@
       if (rescued) {
         gCtx.font = "14px sans-serif";
         gCtx.textAlign = "center";
-        gCtx.fillText("💖", 0, -35);
+        gCtx.fillText("💖", 0, -36);
       }
 
       gCtx.restore();
@@ -1311,7 +1421,7 @@
       }
       const jump = h.rescued ? Math.sin(h.happyJump * Math.PI) * 14 : 0;
       const pupBaseY = getRoadY(h.x + h.w + 18) - 10;
-      drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump);
+      drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump, h.pupBreed);
     }
 
     function gameLoop(ts) {
@@ -1355,9 +1465,16 @@
         gCtx.fill();
       }
 
-      // Parallax hills
+      // Distant snow-capped mountains (slow parallax)
       const scrollSpeed = 200 + happyCount * 18;
       worldTravel += scrollSpeed * dt;
+      const mtnOffset = (worldTravel * 0.14) % 340;
+      for (let mx = -340; mx <= GW + 340; mx += 340) {
+        drawMountain(mx - mtnOffset + 100, GH - 56, 260, 175);
+        drawMountain(mx - mtnOffset + 270, GH - 56, 210, 135);
+      }
+
+      // Parallax hills
       hillOffset = (hillOffset + scrollSpeed * 0.25 * dt) % 400;
       gCtx.fillStyle = "#1d1230";
       gCtx.beginPath();
@@ -1369,13 +1486,19 @@
       gCtx.closePath();
       gCtx.fill();
 
-      // Pine trees following rolling terrain
-      treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 220;
-      for (let tx = -220; tx <= GW + 220; tx += 220) {
-        const px1 = tx - treeOffset + 90;
-        const px2 = tx - treeOffset + 190;
-        drawPineTree(px1, getRoadY(px1) - 10, 0.95);
+      // More pine trees & snowy bushes following rolling terrain
+      treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 240;
+      for (let tx = -240; tx <= GW + 240; tx += 240) {
+        const px1 = tx - treeOffset + 45;
+        const px2 = tx - treeOffset + 115;
+        const px3 = tx - treeOffset + 185;
+        const bx1 = tx - treeOffset + 80;
+        const bx2 = tx - treeOffset + 215;
+        drawPineTree(px1, getRoadY(px1) - 10, 1.02);
         drawPineTree(px2, getRoadY(px2) - 10, 0.72);
+        drawPineTree(px3, getRoadY(px3) - 10, 0.88);
+        drawBush(bx1, getRoadY(bx1) - 10, 0.95);
+        drawBush(bx2, getRoadY(bx2) - 10, 1.1);
       }
 
       // Rolling snowy sidewalk
