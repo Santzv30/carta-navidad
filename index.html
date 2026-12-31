@@ -617,6 +617,12 @@
 <body>
   <canvas id="starfield-canvas"></canvas>
 
+  <!-- Hidden YouTube Player: Los Toribianitos - Canta, Rie y Bebe (desde seg 30) -->
+  <div id="yt-player-wrap"
+    style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;">
+    <div id="yt-player"></div>
+  </div>
+
   <main class="stage">
     <!-- New Velvet & Gold Closed Envelope -->
     <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta de Año Nuevo">
@@ -728,6 +734,7 @@
       envelopeWrapper.classList.add("opening");
       envelope.classList.add("open");
       ensureAudio();
+      startMusicIfWanted();
 
       setTimeout(() => {
         envelopeWrapper.classList.add("fading");
@@ -749,8 +756,55 @@
       }
     });
 
-    // ---------- Soft Audio SFX ----------
+    // ---------- YouTube Music: Los Toribianitos - Canta, Rie y Bebe [Dj Zack] (seg 30+) ----------
     let audioCtx = null;
+    let musicPlaying = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingYtPlay = false;
+
+    const ytScript = document.createElement("script");
+    ytScript.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("yt-player", {
+        height: "1",
+        width: "1",
+        videoId: "RKvadhatmbc",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          start: 30,
+          loop: 1,
+          playlist: "RKvadhatmbc",
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (pendingYtPlay && ytPlayer && ytPlayer.playVideo) {
+              pendingYtPlay = false;
+              ytPlayer.setVolume(75);
+              ytPlayer.seekTo(30, true);
+              ytPlayer.playVideo();
+            }
+          }
+        }
+      });
+    };
+
+    function startMusicIfWanted() {
+      if (musicPlaying) return;
+      musicPlaying = true;
+      if (ytReady && ytPlayer && ytPlayer.playVideo) {
+        ytPlayer.setVolume(75);
+        ytPlayer.seekTo(30, true);
+        ytPlayer.playVideo();
+      } else {
+        pendingYtPlay = true;
+      }
+    }
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -1777,14 +1831,15 @@
         drawPineTree(GW / 2 + halfRoad + 48 * sc, y, sc);
       }
 
-      // Cheering puppies on both sides of the road!
+      // Cheering puppies on both sides of the road (stay still while car drives past!)
       for (const c of cheerers) {
-        const p = c.z * c.z;
+        const cz = scrolling ? ((c.z + bossRoadScroll * 0.5) % 0.96) : c.z;
+        const p = cz * cz;
         const y = horizonY + p * (GH - horizonY);
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
         const px = GW / 2 + c.side * (halfRoad + 26 + p * 35);
-        const hop = Math.abs(Math.sin(gameTime * 7 + c.z * 10)) * (6 + p * 8);
-        const sc = 0.75 + p * 0.55;
+        const hop = scrolling ? 0 : Math.abs(Math.sin(gameTime * 7 + c.z * 10)) * (6 + p * 8);
+        const sc = 0.7 + p * 0.6;
 
         gCtx.save();
         gCtx.translate(px, y);
@@ -2361,6 +2416,7 @@
     gameWrap.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       ensureAudio();
+      startMusicIfWanted();
       if (gamePhase === "boss") {
         updateBossSteering(e.clientX);
       } else {
@@ -2379,6 +2435,7 @@
       if (gameRunning && gamePhase === "rescue" && (e.code === "Space" || e.code === "ArrowDown")) {
         e.preventDefault();
         ensureAudio();
+      startMusicIfWanted();
         dropQuietBubble();
       }
     });
