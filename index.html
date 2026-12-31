@@ -798,6 +798,7 @@
     let hillOffset = 0;
     let treeOffset = 0;
     let roadOffset = 0;
+    let worldTravel = 0;
     let bubbles = [];
     let houses = [];
     let quietStars = [];
@@ -841,6 +842,7 @@
       hillOffset = 0;
       treeOffset = 0;
       roadOffset = 0;
+      worldTravel = 0;
       bubbles = [];
       quietStars = [];
       popups = [];
@@ -849,10 +851,17 @@
       updateWind();
     }
 
+    function getRoadY(screenX) {
+      return GH - 50 + Math.sin((screenX + worldTravel) * 0.0075) * 15;
+    }
+
     function getSnoopyPos() {
       const sx = 185 + Math.sin(gameTime * 1.45) * 65;
-      const sy = GH - 38 + Math.sin(gameTime * 16) * 1.2;
-      return { sx, sy };
+      const y1 = getRoadY(sx - 16);
+      const y2 = getRoadY(sx + 16);
+      const sy = (y1 + y2) / 2 + 12;
+      const angle = Math.atan2(y2 - y1, 32);
+      return { sx, sy, angle };
     }
 
     function dropQuietBubble() {
@@ -904,9 +913,10 @@
       gCtx.restore();
     }
 
-    function drawSnoopyRescueCar(x, y) {
+    function drawSnoopyRescueCar(x, y, angle = 0) {
       gCtx.save();
       gCtx.translate(x, y);
+      gCtx.rotate(angle);
       gCtx.scale(1.12, 1.12);
 
       // Soft warm headlight beam
@@ -1164,8 +1174,8 @@
       gCtx.restore();
     }
 
-    function drawHouseAndPuppy(h) {
-      const baseY = GH - 58;
+    function drawHouseAndPuppy(h, dt) {
+      const baseY = getRoadY(h.x + h.w / 2) - 10;
       const topY = baseY - h.h;
 
       // House body
@@ -1203,9 +1213,13 @@
         drawNoisyFirework(h.x + h.w / 2, topY - 48);
       }
 
-      // Cute puppy sitting outside the house
-      const jump = h.rescued ? Math.abs(Math.sin(gameTime * 8 + h.x)) * 10 : 0;
-      drawPuppy(h.x + h.w + 18, baseY, h.pupColor, h.rescued, jump);
+      // Smooth one-shot celebratory hop when rescued (no jitter!)
+      if (h.rescued && h.happyJump < 1) {
+        h.happyJump = Math.min(1, h.happyJump + dt * 1.8);
+      }
+      const jump = h.rescued ? Math.sin(h.happyJump * Math.PI) * 14 : 0;
+      const pupBaseY = getRoadY(h.x + h.w + 18) - 10;
+      drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump);
     }
 
     function gameLoop(ts) {
@@ -1251,42 +1265,67 @@
 
       // Parallax hills
       const scrollSpeed = 200 + happyCount * 18;
+      worldTravel += scrollSpeed * dt;
       hillOffset = (hillOffset + scrollSpeed * 0.25 * dt) % 400;
       gCtx.fillStyle = "#1d1230";
       gCtx.beginPath();
       gCtx.moveTo(0, GH);
       for (let x = -400; x <= GW + 400; x += 200) {
-        gCtx.quadraticCurveTo(x - hillOffset + 100, GH - 135, x - hillOffset + 200, GH - 58);
+        gCtx.quadraticCurveTo(x - hillOffset + 100, GH - 145, x - hillOffset + 200, GH - 64);
       }
       gCtx.lineTo(GW, GH);
       gCtx.closePath();
       gCtx.fill();
 
-      // Pine trees
+      // Pine trees following rolling terrain
       treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 220;
       for (let tx = -220; tx <= GW + 220; tx += 220) {
-        drawPineTree(tx - treeOffset + 90, GH - 58, 0.95);
-        drawPineTree(tx - treeOffset + 190, GH - 58, 0.72);
+        const px1 = tx - treeOffset + 90;
+        const px2 = tx - treeOffset + 190;
+        drawPineTree(px1, getRoadY(px1) - 10, 0.95);
+        drawPineTree(px2, getRoadY(px2) - 10, 0.72);
       }
 
-      // Snowy sidewalk & asphalt street
+      // Rolling snowy sidewalk
       gCtx.fillStyle = "#e8e2f0";
-      gCtx.fillRect(0, GH - 60, GW, 14);
-      gCtx.fillStyle = "#1c1826";
-      gCtx.fillRect(0, GH - 46, GW, 46);
+      gCtx.beginPath();
+      gCtx.moveTo(0, GH);
+      for (let x = 0; x <= GW; x += 16) {
+        gCtx.lineTo(x, getRoadY(x) - 14);
+      }
+      gCtx.lineTo(GW, GH);
+      gCtx.closePath();
+      gCtx.fill();
 
-      // Dashed yellow street line
+      // Rolling asphalt street
+      gCtx.fillStyle = "#1c1826";
+      gCtx.beginPath();
+      gCtx.moveTo(0, GH);
+      for (let x = 0; x <= GW; x += 16) {
+        gCtx.lineTo(x, getRoadY(x));
+      }
+      gCtx.lineTo(GW, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Dashed yellow street line following the hills
       roadOffset = (roadOffset + scrollSpeed * dt) % 60;
-      gCtx.fillStyle = "#f0c96a";
+      gCtx.strokeStyle = "#f0c96a";
+      gCtx.lineWidth = 4;
       for (let rx = -60; rx < GW + 60; rx += 60) {
-        gCtx.fillRect(rx - roadOffset, GH - 24, 30, 4);
+        const x1 = rx - roadOffset;
+        const x2 = x1 + 28;
+        gCtx.beginPath();
+        gCtx.moveTo(x1, getRoadY(x1) + 22);
+        gCtx.lineTo(x2, getRoadY(x2) + 22);
+        gCtx.stroke();
       }
 
       // Houses + fireworks + puppies
       for (let i = houses.length - 1; i >= 0; i--) {
         const h = houses[i];
         h.x -= scrollSpeed * dt;
-        drawHouseAndPuppy(h);
+        drawHouseAndPuppy(h, dt);
         if (h.x + h.w < -45) {
           houses.splice(i, 1);
         }
@@ -1295,7 +1334,7 @@
         houses.push(spawnHouse(GW + 50 + Math.random() * 110));
       }
 
-      // Magic quiet bubbles launched UPWARD from Snoopy's car
+      // White snowballs launched UPWARD from Snoopy's car
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         b.vx += windForce * 1.1 * dt;
@@ -1303,23 +1342,30 @@
         b.x += b.vx * dt;
         b.y += b.vy * dt;
 
-        // Draw glowing quiet snow-bubble
-        gCtx.fillStyle = "rgba(168, 230, 255, 0.35)";
+        // Soft snow trail
+        gCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
         gCtx.beginPath();
-        gCtx.arc(b.x, b.y, 13, 0, Math.PI * 2);
+        gCtx.arc(b.x, b.y + 12, 6, 0, Math.PI * 2);
         gCtx.fill();
-        gCtx.strokeStyle = "#ffffff";
-        gCtx.lineWidth = 2;
-        gCtx.stroke();
+
+        // Crisp white snowball
         gCtx.fillStyle = "#ffffff";
+        gCtx.strokeStyle = "#b8dff5";
+        gCtx.lineWidth = 2;
         gCtx.beginPath();
-        gCtx.arc(b.x - 4, b.y - 4, 3, 0, Math.PI * 2);
+        gCtx.arc(b.x, b.y, 11, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+        gCtx.fillStyle = "#d9f0ff";
+        gCtx.beginPath();
+        gCtx.arc(b.x + 3, b.y + 3, 4, 0, Math.PI * 2);
         gCtx.fill();
 
         let hit = false;
         for (const h of houses) {
-          const fwTop = GH - 58 - h.h - 74;
-          const fwBot = GH - 58 - h.h + 10;
+          const hBaseY = getRoadY(h.x + h.w / 2) - 10;
+          const fwTop = hBaseY - h.h - 74;
+          const fwBot = hBaseY - h.h + 10;
           if (!h.rescued && b.x > h.x - 16 && b.x < h.x + h.w + 20 && b.y >= fwTop && b.y <= fwBot) {
             h.rescued = true;
             hit = true;
@@ -1361,9 +1407,9 @@
         if (qs.life <= 0) quietStars.splice(i, 1);
       }
 
-      // Snoopy driving car on street
-      const { sx, sy } = getSnoopyPos();
-      drawSnoopyRescueCar(sx, sy);
+      // Snoopy driving car along rolling street
+      const { sx, sy, angle } = getSnoopyPos();
+      drawSnoopyRescueCar(sx, sy, angle);
 
       // Popups
       for (let i = popups.length - 1; i >= 0; i--) {
