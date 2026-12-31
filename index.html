@@ -1657,22 +1657,18 @@
 
         drawPuppy(dhX + 14, dhY, h.pupColor, h.rescued, jump, h.pupBreed, h.pupFacing);
       } else if (h.pupSpot === "balcony") {
-        // Balcony on upper floor
+        // Balcony on upper floor: puppy stands BEHIND solid balcony parapet
         const balX = h.x + h.w - 40;
         const balY = topY + 38;
-        drawPuppy(balX + 18, balY, h.pupColor, h.rescued, jump * 0.7, h.pupBreed, h.pupFacing);
-        // Balcony floor & railing in front of puppy's paws
-        gCtx.fillStyle = "#3c2138";
-        gCtx.fillRect(balX, balY - 2, 36, 5);
+        drawPuppy(balX + 18, balY + 3, h.pupColor, h.rescued, jump * 0.65, h.pupBreed, h.pupFacing);
+        // Solid balcony wall & gold railing in front of puppy's body
+        gCtx.fillStyle = "#4b2342";
         gCtx.strokeStyle = "#f0c96a";
-        gCtx.lineWidth = 1.4;
-        gCtx.strokeRect(balX + 1, balY - 12, 34, 10);
-        for (let rx = balX + 7; rx < balX + 34; rx += 7) {
-          gCtx.beginPath();
-          gCtx.moveTo(rx, balY - 12);
-          gCtx.lineTo(rx, balY - 2);
-          gCtx.stroke();
-        }
+        gCtx.lineWidth = 1.6;
+        gCtx.fillRect(balX, balY - 12, 36, 12);
+        gCtx.strokeRect(balX, balY - 12, 36, 12);
+        gCtx.fillStyle = "#f0c96a";
+        gCtx.fillRect(balX - 2, balY - 14, 40, 3);
       } else if (h.pupSpot === "window") {
         // Puppy peeking out of the glowing window!
         const wx = h.x + 14;
@@ -1761,6 +1757,55 @@
       gCtx.restore();
     }
 
+    function drawRoadsideCheerers(horizonY, roadTopW, roadBotW, scrolling) {
+      const cheerers = [
+        { side: -1, z: 0.35, breed: "golden", msg: "¡Tú puedes! 🐾" },
+        { side: 1, z: 0.48, breed: "spotted", msg: "¡Dale Snoopy! 💖" },
+        { side: -1, z: 0.72, breed: "pug", msg: "¡Apágalos! 💥" },
+        { side: 1, z: 0.85, breed: "husky", msg: "¡Sííí! 🎉" }
+      ];
+
+      // Snowy pine trees along roadside
+      const treeZs = [0.22, 0.42, 0.62, 0.82];
+      for (const tz of treeZs) {
+        const z = scrolling ? ((tz + bossRoadScroll * 0.5) % 0.95) : tz;
+        const p = z * z;
+        const y = horizonY + p * (GH - horizonY);
+        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+        const sc = 0.45 + p * 0.75;
+        drawPineTree(GW / 2 - halfRoad - 48 * sc, y, sc);
+        drawPineTree(GW / 2 + halfRoad + 48 * sc, y, sc);
+      }
+
+      // Cheering puppies on both sides of the road!
+      for (const c of cheerers) {
+        const p = c.z * c.z;
+        const y = horizonY + p * (GH - horizonY);
+        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+        const px = GW / 2 + c.side * (halfRoad + 26 + p * 35);
+        const hop = Math.abs(Math.sin(gameTime * 7 + c.z * 10)) * (6 + p * 8);
+        const sc = 0.75 + p * 0.55;
+
+        gCtx.save();
+        gCtx.translate(px, y);
+        gCtx.scale(sc, sc);
+        drawPuppy(0, 0, "#d99b66", true, hop, c.breed, c.side < 0 ? "right" : "left");
+
+        // Little cheer bubble in finale
+        if (!scrolling) {
+          gCtx.fillStyle = "rgba(255, 253, 248, 0.92)";
+          gCtx.beginPath();
+          gCtx.roundRect(-42, -58 - hop, 84, 18, 8);
+          gCtx.fill();
+          gCtx.fillStyle = "#8f1136";
+          gCtx.font = "bold 9px Quicksand, sans-serif";
+          gCtx.textAlign = "center";
+          gCtx.fillText(c.msg, 0, -46 - hop);
+        }
+        gCtx.restore();
+      }
+    }
+
     function runBossStage(dt) {
       // Horizon & 3D perspective road
       const horizonY = 148;
@@ -1807,6 +1852,9 @@
         const w = 2 + z * 6;
         gCtx.fillRect(GW / 2 - w / 2, y, w, h);
       }
+
+      // Trees & cheering puppies along the road
+      drawRoadsideCheerers(horizonY, roadTopW, roadBotW, true);
 
       // Keyboard steering
       if (keysDown["ArrowLeft"] || keysDown["KeyA"]) bossTargetX -= 360 * dt;
@@ -1949,6 +1997,9 @@
         const z = (i / 7) * (i / 7);
         gCtx.fillRect(GW / 2 - (2 + z * 6) / 2, horizonY + z * (GH - horizonY), 2 + z * 6, 4 + z * 16);
       }
+
+      // Cheering puppies & trees on both sides of the road!
+      drawRoadsideCheerers(horizonY, roadTopW, roadBotW, false);
 
       // Draw factory before it explodes
       if (!factoryExploded) {
