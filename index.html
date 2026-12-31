@@ -797,6 +797,7 @@
     let windForce = 0;
     let hillOffset = 0;
     let treeOffset = 0;
+    let roadOffset = 0;
     let bubbles = [];
     let houses = [];
     let quietStars = [];
@@ -839,6 +840,7 @@
       gameTime = 0;
       hillOffset = 0;
       treeOffset = 0;
+      roadOffset = 0;
       bubbles = [];
       quietStars = [];
       popups = [];
@@ -848,8 +850,8 @@
     }
 
     function getSnoopyPos() {
-      const sx = 190 + Math.sin(gameTime * 1.45) * 66;
-      const sy = 72 + Math.sin(gameTime * 2.5) * 9;
+      const sx = 185 + Math.sin(gameTime * 1.45) * 65;
+      const sy = GH - 38 + Math.sin(gameTime * 16) * 1.2;
       return { sx, sy };
     }
 
@@ -857,7 +859,7 @@
       if (!gameRunning || happyCount >= TARGET_PUPPIES) return;
       if (bubbles.length >= 2) return;
       const { sx, sy } = getSnoopyPos();
-      bubbles.push({ x: sx, y: sy + 32, vx: 0, vy: 195 });
+      bubbles.push({ x: sx + 8, y: sy - 36, vx: 0, vy: -460 });
     }
 
     function spawnQuietStars(x, y) {
@@ -902,184 +904,228 @@
       gCtx.restore();
     }
 
-    function drawSnoopyRescueSleigh(x, y) {
+    function drawSnoopyRescueCar(x, y) {
       gCtx.save();
       gCtx.translate(x, y);
-      gCtx.scale(1.16, 1.16);
+      gCtx.scale(1.12, 1.12);
 
-      // Soft starlight trail
-      for (let i = 1; i <= 5; i++) {
-        const alpha = 0.55 - i * 0.1;
-        gCtx.fillStyle = `rgba(250, 227, 160, ${alpha})`;
-        gCtx.beginPath();
-        gCtx.arc(-46 - i * 13, 18 + Math.sin(gameTime * 8 + i) * 4, 3.5 - i * 0.45, 0, Math.PI * 2);
-        gCtx.fill();
-      }
-
-      // Gold runners
-      gCtx.strokeStyle = "#f0c96a";
-      gCtx.lineWidth = 3.5;
-      gCtx.lineCap = "round";
+      // Soft warm headlight beam
+      const beam = gCtx.createLinearGradient(44, 4, 110, 4);
+      beam.addColorStop(0, "rgba(250, 227, 160, 0.35)");
+      beam.addColorStop(1, "rgba(250, 227, 160, 0)");
+      gCtx.fillStyle = beam;
       gCtx.beginPath();
-      gCtx.moveTo(-48, 36);
-      gCtx.quadraticCurveTo(0, 40, 50, 29);
-      gCtx.moveTo(-24, 30);
-      gCtx.lineTo(-24, 36);
-      gCtx.moveTo(20, 30);
-      gCtx.lineTo(20, 34);
-      gCtx.stroke();
-
-      // Velvet-raspberry sleigh
-      gCtx.fillStyle = "#c81d4e";
-      gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 2.4;
-      gCtx.beginPath();
-      gCtx.roundRect(-42, 4, 84, 27, 10);
+      gCtx.moveTo(44, 2);
+      gCtx.lineTo(110, -10);
+      gCtx.lineTo(110, 18);
+      gCtx.lineTo(44, 10);
+      gCtx.closePath();
       gCtx.fill();
-      gCtx.stroke();
 
-      gCtx.fillStyle = "#f0c96a";
-      gCtx.fillRect(-38, 17, 76, 2.5);
-
-      // Snoopy body
+      // Snoopy sitting in the convertible
       gCtx.fillStyle = "#ffffff";
       gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 2.2;
+      gCtx.lineWidth = 2;
       gCtx.beginPath();
-      gCtx.ellipse(-6, -2, 13, 14, -0.08, 0, Math.PI * 2);
+      gCtx.ellipse(-4, -12, 10, 12, -0.08, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
       // Snoopy head + cute shorter snout
       gCtx.beginPath();
-      gCtx.moveTo(-12, -22);
-      gCtx.bezierCurveTo(-12, -35, 5, -35, 8, -26);
-      gCtx.bezierCurveTo(16, -26, 21, -22, 20, -16);
-      gCtx.bezierCurveTo(19, -11, 11, -11, 6, -12);
-      gCtx.bezierCurveTo(1, -10, -12, -11, -12, -22);
+      gCtx.moveTo(-11, -30);
+      gCtx.bezierCurveTo(-11, -42, 4, -42, 7, -34);
+      gCtx.bezierCurveTo(15, -34, 19, -30, 18, -25);
+      gCtx.bezierCurveTo(17, -20, 10, -20, 5, -21);
+      gCtx.bezierCurveTo(0, -19, -11, -20, -11, -30);
       gCtx.closePath();
       gCtx.fill();
       gCtx.stroke();
 
       // Eye & smile
       gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 1.8;
+      gCtx.lineWidth = 1.6;
       gCtx.beginPath();
-      gCtx.arc(3, -24, 2.5, Math.PI + 0.2, -0.2);
+      gCtx.arc(2, -32, 2.2, Math.PI + 0.2, -0.2);
       gCtx.stroke();
       gCtx.beginPath();
-      gCtx.arc(10, -16, 4.8, 0.25, Math.PI - 0.55);
+      gCtx.arc(9, -25, 4.2, 0.25, Math.PI - 0.55);
       gCtx.stroke();
 
       // Nose & floppy ear
       gCtx.fillStyle = "#120810";
       gCtx.beginPath();
-      gCtx.ellipse(19.5, -19.5, 4, 2.9, -0.15, 0, Math.PI * 2);
+      gCtx.ellipse(17.5, -28, 3.6, 2.6, -0.15, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.beginPath();
-      gCtx.ellipse(-8, -16, 4.8, 10, 0.25, 0, Math.PI * 2);
+      gCtx.ellipse(-7, -25, 4.2, 8.8, 0.25, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Cozy scarf
-      const wave = Math.sin(gameTime * 8) * 3;
+      // Cozy raspberry scarf fluttering
+      const wave = Math.sin(gameTime * 10) * 3;
       gCtx.strokeStyle = "#e0285d";
-      gCtx.lineWidth = 5;
+      gCtx.lineWidth = 4.5;
       gCtx.lineCap = "round";
       gCtx.beginPath();
-      gCtx.moveTo(-12, -10);
-      gCtx.lineTo(5, -10);
-      gCtx.moveTo(-10, -10);
-      gCtx.quadraticCurveTo(-20, -7, -29, -12 + wave);
-      gCtx.moveTo(-10, -8);
-      gCtx.quadraticCurveTo(-19, -3, -26, -4 + wave * 0.7);
+      gCtx.moveTo(-11, -19);
+      gCtx.lineTo(4, -19);
+      gCtx.moveTo(-9, -19);
+      gCtx.quadraticCurveTo(-18, -16, -26, -21 + wave);
       gCtx.stroke();
 
-      // Cute star headband / earmuffs
-      gCtx.fillStyle = "#f0c96a";
+      // Car body (cute red vintage convertible)
+      gCtx.fillStyle = "#c81d4e";
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 2.2;
       gCtx.beginPath();
-      gCtx.arc(-3, -34, 4, 0, Math.PI * 2);
+      gCtx.roundRect(-44, -6, 90, 22, 9);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Gold trim stripe & windshield
+      gCtx.fillStyle = "#f0c96a";
+      gCtx.fillRect(-40, 4, 82, 3);
+      gCtx.strokeStyle = "#a8e6ff";
+      gCtx.lineWidth = 2.5;
+      gCtx.beginPath();
+      gCtx.moveTo(16, -6);
+      gCtx.lineTo(10, -18);
+      gCtx.stroke();
+
+      // Headlight
+      gCtx.fillStyle = "#fae3a0";
+      gCtx.beginPath();
+      gCtx.arc(44, 3, 4, 0, Math.PI * 2);
       gCtx.fill();
 
-      // Woodstock
+      // Magic bubble launcher tube on back
+      gCtx.fillStyle = "#2a4d5c";
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 1.8;
+      gCtx.fillRect(-34, -16, 10, 11);
+      gCtx.strokeRect(-34, -16, 10, 11);
+
+      // Woodstock riding on the front hood!
       gCtx.fillStyle = "#ffd84d";
       gCtx.strokeStyle = "#120810";
-      gCtx.lineWidth = 1.6;
+      gCtx.lineWidth = 1.5;
       gCtx.beginPath();
-      gCtx.ellipse(27, -2, 4.5, 5.5, 0, 0, Math.PI * 2);
+      gCtx.ellipse(29, -11, 4, 4.8, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
       gCtx.beginPath();
-      gCtx.arc(28, -9, 4.2, 0, Math.PI * 2);
+      gCtx.arc(30, -17, 3.6, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
+
+      // Spinning wheels
+      [-24, 24].forEach((wx) => {
+        gCtx.fillStyle = "#1a141d";
+        gCtx.beginPath();
+        gCtx.arc(wx, 17, 9.5, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = "#f0c96a";
+        gCtx.beginPath();
+        gCtx.arc(wx, 17, 4, 0, Math.PI * 2);
+        gCtx.fill();
+      });
 
       gCtx.restore();
     }
 
     function drawPuppy(x, groundY, color, rescued, jumpOffset) {
       const py = groundY - jumpOffset;
-      const shake = rescued ? 0 : Math.sin(gameTime * 34 + x) * 2.2;
+      const shake = rescued ? 0 : Math.sin(gameTime * 30 + x) * 1.6;
 
       gCtx.save();
       gCtx.translate(x + shake, py);
 
-      // Little puppy body
+      // Cute sitting puppy body (side-profile facing left toward house/viewer)
       gCtx.fillStyle = color;
       gCtx.strokeStyle = "#120810";
       gCtx.lineWidth = 1.8;
       gCtx.beginPath();
-      gCtx.ellipse(0, -10, 9, 8, 0, 0, Math.PI * 2);
+      gCtx.ellipse(2, -9, 9, 8.5, -0.15, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
-      // Puppy head
+      // Little front paws
+      gCtx.fillStyle = "#fff5ea";
       gCtx.beginPath();
-      gCtx.arc(0, -21, 8, 0, Math.PI * 2);
+      gCtx.ellipse(-5, -2.5, 4, 2.5, 0, 0, Math.PI * 2);
       gCtx.fill();
       gCtx.stroke();
 
-      // Floppy ears
+      // Red collar
+      gCtx.strokeStyle = "#e0285d";
+      gCtx.lineWidth = 2.8;
+      gCtx.beginPath();
+      gCtx.moveTo(-4, -15);
+      gCtx.lineTo(5, -14);
+      gCtx.stroke();
+
+      // Round puppy head
+      gCtx.fillStyle = color;
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.arc(-1, -22, 8.5, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Cute cream muzzle/snout
+      gCtx.fillStyle = "#fff5ea";
+      gCtx.beginPath();
+      gCtx.ellipse(-7.5, -20.5, 4.5, 3.4, 0, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Little black nose
+      gCtx.fillStyle = "#120810";
+      gCtx.beginPath();
+      gCtx.arc(-11, -21.5, 1.8, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Cute floppy ear
       gCtx.fillStyle = "#5c3422";
       gCtx.beginPath();
-      gCtx.ellipse(-7, -21, 3, 6, 0.25, 0, Math.PI * 2);
-      gCtx.ellipse(7, -21, 3, 6, -0.25, 0, Math.PI * 2);
+      gCtx.ellipse(3.5, -20, 3.4, 6.2, -0.2, 0, Math.PI * 2);
       gCtx.fill();
+      gCtx.stroke();
 
-      // Eyes (worried vs happy)
-      gCtx.fillStyle = "#120810";
+      // Expressive eye (happy ^ vs worried O)
       if (rescued) {
         gCtx.strokeStyle = "#120810";
         gCtx.lineWidth = 1.6;
         gCtx.beginPath();
-        gCtx.arc(-3, -22, 1.8, Math.PI, 0);
-        gCtx.arc(3, -22, 1.8, Math.PI, 0);
+        gCtx.arc(-3.5, -24, 2, Math.PI, 0);
         gCtx.stroke();
       } else {
+        gCtx.fillStyle = "#120810";
         gCtx.beginPath();
-        gCtx.arc(-3, -22, 1.4, 0, Math.PI * 2);
-        gCtx.arc(3, -22, 1.4, 0, Math.PI * 2);
+        gCtx.arc(-3.5, -24, 1.6, 0, Math.PI * 2);
         gCtx.fill();
       }
 
-      // Nose
+      // Tail (wagging when happy, tucked when scared)
+      gCtx.strokeStyle = color;
+      gCtx.lineWidth = 3;
+      gCtx.lineCap = "round";
       gCtx.beginPath();
-      gCtx.arc(0, -18.5, 1.8, 0, Math.PI * 2);
-      gCtx.fill();
-
-      // Wagging tail if rescued!
       if (rescued) {
-        gCtx.strokeStyle = color;
-        gCtx.lineWidth = 3;
-        gCtx.beginPath();
-        gCtx.moveTo(8, -11);
-        gCtx.lineTo(14, -17 + Math.sin(gameTime * 20) * 3);
-        gCtx.stroke();
+        gCtx.moveTo(10, -10);
+        gCtx.lineTo(16, -17 + Math.sin(gameTime * 22) * 3.5);
+      } else {
+        gCtx.moveTo(10, -7);
+        gCtx.lineTo(13, -3);
+      }
+      gCtx.stroke();
 
-        // Happy heart above puppy
-        gCtx.fillStyle = "#ff4d79";
+      // Happy heart above puppy
+      if (rescued) {
         gCtx.font = "14px sans-serif";
         gCtx.textAlign = "center";
-        gCtx.fillText("💖", 0, -34);
+        gCtx.fillText("💖", 0, -35);
       }
 
       gCtx.restore();
@@ -1119,7 +1165,7 @@
     }
 
     function drawHouseAndPuppy(h) {
-      const baseY = GH - 30;
+      const baseY = GH - 58;
       const topY = baseY - h.h;
 
       // House body
@@ -1219,13 +1265,22 @@
       // Pine trees
       treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 220;
       for (let tx = -220; tx <= GW + 220; tx += 220) {
-        drawPineTree(tx - treeOffset + 90, GH - 30, 0.95);
-        drawPineTree(tx - treeOffset + 190, GH - 30, 0.72);
+        drawPineTree(tx - treeOffset + 90, GH - 58, 0.95);
+        drawPineTree(tx - treeOffset + 190, GH - 58, 0.72);
       }
 
-      // Ground
-      gCtx.fillStyle = "#f2edf8";
-      gCtx.fillRect(0, GH - 30, GW, 30);
+      // Snowy sidewalk & asphalt street
+      gCtx.fillStyle = "#e8e2f0";
+      gCtx.fillRect(0, GH - 60, GW, 14);
+      gCtx.fillStyle = "#1c1826";
+      gCtx.fillRect(0, GH - 46, GW, 46);
+
+      // Dashed yellow street line
+      roadOffset = (roadOffset + scrollSpeed * dt) % 60;
+      gCtx.fillStyle = "#f0c96a";
+      for (let rx = -60; rx < GW + 60; rx += 60) {
+        gCtx.fillRect(rx - roadOffset, GH - 24, 30, 4);
+      }
 
       // Houses + fireworks + puppies
       for (let i = houses.length - 1; i >= 0; i--) {
@@ -1240,11 +1295,11 @@
         houses.push(spawnHouse(GW + 50 + Math.random() * 110));
       }
 
-      // Magic quiet bubbles dropped by Snoopy
+      // Magic quiet bubbles launched UPWARD from Snoopy's car
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
-        b.vx += windForce * 1.2 * dt;
-        b.vy += 310 * dt;
+        b.vx += windForce * 1.1 * dt;
+        b.vy += 150 * dt;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
 
@@ -1263,9 +1318,9 @@
 
         let hit = false;
         for (const h of houses) {
-          const fwTop = GH - 30 - h.h - 72;
-          const fwBot = GH - 30 - h.h + 15;
-          if (!h.rescued && b.x > h.x - 14 && b.x < h.x + h.w + 18 && b.y >= fwTop && b.y <= fwBot) {
+          const fwTop = GH - 58 - h.h - 74;
+          const fwBot = GH - 58 - h.h + 10;
+          if (!h.rescued && b.x > h.x - 16 && b.x < h.x + h.w + 20 && b.y >= fwTop && b.y <= fwBot) {
             h.rescued = true;
             hit = true;
             happyCount++;
@@ -1283,8 +1338,7 @@
           }
         }
 
-        if (!hit && b.y > GH - 24) {
-          popups.push({ x: b.x, y: GH - 40, text: "¡Casi! ❄️", color: "#ff8fa3", life: 0.9 });
+        if (!hit && b.y < -20) {
           bubbles.splice(i, 1);
         } else if (hit) {
           bubbles.splice(i, 1);
@@ -1307,9 +1361,9 @@
         if (qs.life <= 0) quietStars.splice(i, 1);
       }
 
-      // Snoopy
+      // Snoopy driving car on street
       const { sx, sy } = getSnoopyPos();
-      drawSnoopyRescueSleigh(sx, sy);
+      drawSnoopyRescueCar(sx, sy);
 
       // Popups
       for (let i = popups.length - 1; i >= 0; i--) {
