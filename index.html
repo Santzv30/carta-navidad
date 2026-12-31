@@ -1894,16 +1894,38 @@
         gCtx.stroke();
       });
 
-      // 3) Puppies seated along the long stadium stands
+      // 3) Pack all 3 tiers of the long stadium stands with cheering puppies!
       const stadiumSeats = [
-        { side: -1, z: 0.42, tier: 0, breed: "golden", msg: "" },
-        { side: -1, z: 0.58, tier: 1, breed: "pug", msg: "¡Tú puedes! 🐾" },
-        { side: -1, z: 0.72, tier: 0, breed: "spotted", msg: "¡Dale Snoopy! 💖" },
-        { side: -1, z: 0.86, tier: 1, breed: "husky", msg: "" },
-        { side: 1, z: 0.44, tier: 0, breed: "husky", msg: "" },
-        { side: 1, z: 0.60, tier: 1, breed: "golden", msg: "¡Apágalos! 💥" },
-        { side: 1, z: 0.75, tier: 0, breed: "pug", msg: "¡Sííí! 🎉" },
-        { side: 1, z: 0.88, tier: 1, breed: "spotted", msg: "" }
+        // Left side - Tier 0
+        { side: -1, z: 0.34, tier: 0, breed: "golden", msg: "" },
+        { side: -1, z: 0.48, tier: 0, breed: "pug", msg: "" },
+        { side: -1, z: 0.62, tier: 0, breed: "spotted", msg: "" },
+        { side: -1, z: 0.76, tier: 0, breed: "husky", msg: "¡Dale Snoopy! 💖" },
+        { side: -1, z: 0.90, tier: 0, breed: "golden", msg: "" },
+        // Left side - Tier 1
+        { side: -1, z: 0.40, tier: 1, breed: "husky", msg: "" },
+        { side: -1, z: 0.56, tier: 1, breed: "golden", msg: "¡Tú puedes! 🐾" },
+        { side: -1, z: 0.70, tier: 1, breed: "pug", msg: "" },
+        { side: -1, z: 0.84, tier: 1, breed: "spotted", msg: "" },
+        // Left side - Tier 2 (top row)
+        { side: -1, z: 0.46, tier: 2, breed: "spotted", msg: "" },
+        { side: -1, z: 0.64, tier: 2, breed: "pug", msg: "" },
+        { side: -1, z: 0.80, tier: 2, breed: "golden", msg: "" },
+        // Right side - Tier 0
+        { side: 1, z: 0.36, tier: 0, breed: "pug", msg: "" },
+        { side: 1, z: 0.50, tier: 0, breed: "husky", msg: "" },
+        { side: 1, z: 0.64, tier: 0, breed: "golden", msg: "" },
+        { side: 1, z: 0.78, tier: 0, breed: "spotted", msg: "¡Sííí! 🎉" },
+        { side: 1, z: 0.91, tier: 0, breed: "pug", msg: "" },
+        // Right side - Tier 1
+        { side: 1, z: 0.42, tier: 1, breed: "spotted", msg: "" },
+        { side: 1, z: 0.58, tier: 1, breed: "golden", msg: "¡Apágalos! 💥" },
+        { side: 1, z: 0.72, tier: 1, breed: "husky", msg: "" },
+        { side: 1, z: 0.86, tier: 1, breed: "pug", msg: "" },
+        // Right side - Tier 2 (top row)
+        { side: 1, z: 0.48, tier: 2, breed: "golden", msg: "" },
+        { side: 1, z: 0.66, tier: 2, breed: "spotted", msg: "" },
+        { side: 1, z: 0.82, tier: 2, breed: "husky", msg: "" }
       ];
 
       for (const s of stadiumSeats) {
@@ -1913,8 +1935,8 @@
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
 
         const wTier = 26 + tNorm * 36;
-        const hLift = s.tier === 0 ? (8 + tNorm * 14) : (16 + tNorm * 28);
-        const xOff = 14 + tNorm * 10 + (s.tier === 0 ? wTier * 0.5 : wTier * 1.5);
+        const hLift = s.tier === 0 ? (8 + tNorm * 14) : s.tier === 1 ? (16 + tNorm * 28) : (24 + tNorm * 42);
+        const xOff = 14 + tNorm * 10 + (s.tier + 0.5) * wTier;
         const px = GW / 2 + s.side * (halfRoad + xOff);
         const py = baseRoadY - hLift;
         const sc = 0.55 + p * 0.52;
