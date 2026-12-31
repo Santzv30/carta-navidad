@@ -844,6 +844,9 @@
         : ["outside", "doghouse", "window"];
       const pupSpot = spotChoices[Math.floor(Math.random() * spotChoices.length)];
 
+      const facings = ["left", "right", "front"];
+      const pupFacing = (pupSpot === "window") ? "front" : facings[Math.floor(Math.random() * facings.length)];
+
       return {
         x: xPos,
         w,
@@ -852,6 +855,7 @@
         color,
         pupBreed,
         pupSpot,
+        pupFacing,
         pupColor: pupColors[Math.floor(Math.random() * pupColors.length)],
         rescued: false,
         happyJump: 0
@@ -867,8 +871,24 @@
       }
     }
 
+    let gamePhase = "rescue"; // "rescue" | "boss"
+    let bossCarX = GW / 2;
+    let bossTargetX = GW / 2;
+    let bossCrushed = 0;
+    const TARGET_BOSS = 10;
+    let bossRockets = [];
+    let bossSpawnTimer = 0;
+    let bossRoadScroll = 0;
+    let keysDown = {};
+
     function resetMiniGame() {
+      gamePhase = "rescue";
       happyCount = 0;
+      bossCrushed = 0;
+      bossCarX = GW / 2;
+      bossTargetX = GW / 2;
+      bossRockets = [];
+      bossSpawnTimer = 0;
       gameTime = 0;
       hillOffset = 0;
       treeOffset = 0;
@@ -1141,7 +1161,7 @@
       gCtx.restore();
     }
 
-    function drawPuppy(x, groundY, color, rescued, jumpOffset, breed = "golden") {
+    function drawPuppy(x, groundY, color, rescued, jumpOffset, breed = "golden", facing = "left") {
       const py = groundY - jumpOffset;
       const shake = rescued ? 0 : Math.sin(gameTime * 30 + x) * 1.6;
 
@@ -1177,6 +1197,103 @@
       gCtx.beginPath();
       gCtx.ellipse(0, jumpOffset, 10, 3, 0, 0, Math.PI * 2);
       gCtx.fill();
+
+      if (facing === "front") {
+        // Front-facing sitting puppy!
+        gCtx.fillStyle = coat;
+        gCtx.strokeStyle = "#241226";
+        gCtx.lineWidth = 1.5;
+        gCtx.beginPath();
+        gCtx.ellipse(0, -9, 9.5, 8.5, 0, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+
+        // Two front paws
+        gCtx.fillStyle = muzzle === "#332624" ? "#ebd2a9" : "#fff5ea";
+        gCtx.beginPath();
+        gCtx.ellipse(-4.5, -2.5, 3, 2.2, 0, 0, Math.PI * 2);
+        gCtx.ellipse(4.5, -2.5, 3, 2.2, 0, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+
+        // Red collar
+        gCtx.strokeStyle = "#e0285d";
+        gCtx.lineWidth = 2.6;
+        gCtx.beginPath();
+        gCtx.moveTo(-6, -15);
+        gCtx.lineTo(6, -15);
+        gCtx.stroke();
+
+        // Head
+        gCtx.fillStyle = coat;
+        gCtx.beginPath();
+        gCtx.arc(0, -22, 8.8, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+
+        // Ears (both sides)
+        gCtx.fillStyle = earColor;
+        if (pointyEars) {
+          gCtx.beginPath();
+          gCtx.moveTo(-7, -27); gCtx.lineTo(-9, -36); gCtx.lineTo(-2, -29); gCtx.closePath();
+          gCtx.fill(); gCtx.stroke();
+          gCtx.beginPath();
+          gCtx.moveTo(7, -27); gCtx.lineTo(9, -36); gCtx.lineTo(2, -29); gCtx.closePath();
+          gCtx.fill(); gCtx.stroke();
+        } else {
+          gCtx.beginPath();
+          gCtx.ellipse(-8.5, -20, 3, 6, 0.2, 0, Math.PI * 2);
+          gCtx.ellipse(8.5, -20, 3, 6, -0.2, 0, Math.PI * 2);
+          gCtx.fill(); gCtx.stroke();
+        }
+
+        // Center muzzle & nose
+        gCtx.fillStyle = muzzle;
+        gCtx.beginPath();
+        gCtx.ellipse(0, -19.5, 4.4, 3.2, 0, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.stroke();
+
+        gCtx.fillStyle = "#120810";
+        gCtx.beginPath();
+        gCtx.arc(0, -20.5, 1.8, 0, Math.PI * 2);
+        gCtx.fill();
+
+        // Both eyes
+        if (rescued) {
+          gCtx.strokeStyle = "#241226";
+          gCtx.lineWidth = 1.6;
+          gCtx.beginPath();
+          gCtx.arc(-3.5, -24, 1.8, Math.PI, 0);
+          gCtx.stroke();
+          gCtx.beginPath();
+          gCtx.arc(3.5, -24, 1.8, Math.PI, 0);
+          gCtx.stroke();
+        } else {
+          gCtx.fillStyle = "#120810";
+          gCtx.beginPath();
+          gCtx.arc(-3.5, -24, 1.8, 0, Math.PI * 2);
+          gCtx.arc(3.5, -24, 1.8, 0, Math.PI * 2);
+          gCtx.fill();
+          gCtx.fillStyle = "#ffffff";
+          gCtx.beginPath();
+          gCtx.arc(-4, -24.6, 0.65, 0, Math.PI * 2);
+          gCtx.arc(3, -24.6, 0.65, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+
+        if (rescued) {
+          gCtx.font = "14px sans-serif";
+          gCtx.textAlign = "center";
+          gCtx.fillText("💖", 0, -36);
+        }
+        gCtx.restore();
+        return;
+      }
+
+      if (facing === "right") {
+        gCtx.scale(-1, 1);
+      }
 
       // Cute sitting puppy body
       gCtx.fillStyle = coat;
@@ -1293,8 +1410,9 @@
       }
       gCtx.stroke();
 
-      // Happy heart above puppy
+      // Happy heart above puppy (unflipped)
       if (rescued) {
+        if (facing === "right") gCtx.scale(-1, 1);
         gCtx.font = "14px sans-serif";
         gCtx.textAlign = "center";
         gCtx.fillText("💖", 0, -36);
@@ -1528,12 +1646,12 @@
         gCtx.fill();
         gCtx.stroke();
 
-        drawPuppy(dhX + 14, dhY, h.pupColor, h.rescued, jump, h.pupBreed);
+        drawPuppy(dhX + 14, dhY, h.pupColor, h.rescued, jump, h.pupBreed, h.pupFacing);
       } else if (h.pupSpot === "balcony") {
         // Balcony on upper floor
         const balX = h.x + h.w - 40;
         const balY = topY + 38;
-        drawPuppy(balX + 18, balY, h.pupColor, h.rescued, jump * 0.7, h.pupBreed);
+        drawPuppy(balX + 18, balY, h.pupColor, h.rescued, jump * 0.7, h.pupBreed, h.pupFacing);
         // Balcony floor & railing in front of puppy's paws
         gCtx.fillStyle = "#3c2138";
         gCtx.fillRect(balX, balY - 2, 36, 5);
@@ -1550,11 +1668,194 @@
         // Puppy peeking out of the glowing window!
         const wx = h.x + 14;
         const wy = topY + 20;
-        drawPuppy(wx + 11, wy + 22, h.pupColor, h.rescued, jump * 0.5, h.pupBreed);
+        drawPuppy(wx + 11, wy + 22, h.pupColor, h.rescued, jump * 0.5, h.pupBreed, "front");
       } else {
         // Sitting outside on the snowy sidewalk
-        drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump, h.pupBreed);
+        drawPuppy(h.x + h.w + 18, pupBaseY, h.pupColor, h.rescued, jump, h.pupBreed, h.pupFacing);
       }
+    }
+
+    function drawRearSnoopyCar(x, y, tilt) {
+      gCtx.save();
+      gCtx.translate(x, y);
+      gCtx.rotate(tilt);
+
+      // Soft shadow on road
+      gCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      gCtx.beginPath();
+      gCtx.ellipse(0, 26, 48, 10, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Rear tires
+      gCtx.fillStyle = "#16111a";
+      gCtx.fillRect(-44, 6, 14, 20);
+      gCtx.fillRect(30, 6, 14, 20);
+
+      // Red convertible rear body
+      gCtx.fillStyle = "#c81d4e";
+      gCtx.strokeStyle = "#241226";
+      gCtx.lineWidth = 2;
+      gCtx.beginPath();
+      gCtx.roundRect(-42, -10, 84, 28, 10);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Gold bumper & license plate
+      gCtx.fillStyle = "#f0c96a";
+      gCtx.fillRect(-38, 10, 76, 4);
+      gCtx.fillStyle = "#fffdf8";
+      gCtx.fillRect(-14, 1, 28, 10);
+      gCtx.fillStyle = "#8f1136";
+      gCtx.font = "bold 7px Quicksand, sans-serif";
+      gCtx.textAlign = "center";
+      gCtx.fillText("2027", 0, 8.5);
+
+      // Glowing red taillights
+      gCtx.fillStyle = "#ff4d6d";
+      gCtx.beginPath();
+      gCtx.arc(-31, 0, 5.5, 0, Math.PI * 2);
+      gCtx.arc(31, 0, 5.5, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Snoopy's head & floppy ear seen from behind!
+      gCtx.fillStyle = "#ffffff";
+      gCtx.strokeStyle = "#241226";
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.arc(-6, -22, 13, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+      // Floppy black ear on side
+      gCtx.fillStyle = "#120810";
+      gCtx.beginPath();
+      gCtx.ellipse(-18, -20, 4.5, 9, 0.25, 0, Math.PI * 2);
+      gCtx.fill();
+      // Fluttering raspberry scarf from behind
+      const wave = Math.sin(gameTime * 12) * 4;
+      gCtx.strokeStyle = "#e0285d";
+      gCtx.lineWidth = 5;
+      gCtx.lineCap = "round";
+      gCtx.beginPath();
+      gCtx.moveTo(-14, -11);
+      gCtx.lineTo(3, -11);
+      gCtx.moveTo(-10, -11);
+      gCtx.quadraticCurveTo(-22, -6, -30, -12 + wave);
+      gCtx.stroke();
+
+      // Woodstock sitting next to Snoopy
+      gCtx.fillStyle = "#ffd84d";
+      gCtx.beginPath();
+      gCtx.arc(16, -16, 6, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      gCtx.restore();
+    }
+
+    function runBossStage(dt) {
+      // Horizon & 3D perspective road
+      const horizonY = 148;
+      const roadTopW = 100;
+      const roadBotW = 620;
+
+      // Distant mountains on horizon
+      drawMountain(140, horizonY, 220, 90);
+      drawMountain(410, horizonY, 260, 105);
+      drawMountain(660, horizonY, 220, 85);
+
+      // Snowy ground beside road
+      gCtx.fillStyle = "#e8e2f0";
+      gCtx.fillRect(0, horizonY, GW, GH - horizonY);
+
+      // 3D perspective asphalt road
+      gCtx.fillStyle = "#1c1826";
+      gCtx.beginPath();
+      gCtx.moveTo(GW / 2 - roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 + roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
+      gCtx.lineTo(GW / 2 - roadBotW / 2, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Gold side lines
+      gCtx.strokeStyle = "#f0c96a";
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.moveTo(GW / 2 - roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 - roadBotW / 2, GH);
+      gCtx.moveTo(GW / 2 + roadTopW / 2, horizonY);
+      gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
+      gCtx.stroke();
+
+      // Scrolling perspective center dashes
+      bossRoadScroll = (bossRoadScroll + dt * 2.2) % 1;
+      gCtx.fillStyle = "#f0c96a";
+      for (let i = 0; i < 7; i++) {
+        const t = ((i + bossRoadScroll) / 7);
+        const z = t * t;
+        const y = horizonY + z * (GH - horizonY);
+        const h = 4 + z * 18;
+        const w = 2 + z * 6;
+        gCtx.fillRect(GW / 2 - w / 2, y, w, h);
+      }
+
+      // Keyboard steering
+      if (keysDown["ArrowLeft"] || keysDown["KeyA"]) bossTargetX -= 360 * dt;
+      if (keysDown["ArrowRight"] || keysDown["KeyD"]) bossTargetX += 360 * dt;
+      bossTargetX = Math.max(GW / 2 - 220, Math.min(GW / 2 + 220, bossTargetX));
+
+      const prevX = bossCarX;
+      bossCarX += (bossTargetX - bossCarX) * Math.min(1, dt * 12);
+      const tilt = Math.max(-0.18, Math.min(0.18, (bossCarX - prevX) * 0.012));
+
+      // Spawn boss fireworks down the 3 lanes (-1, 0, 1)
+      bossSpawnTimer -= dt;
+      if (bossSpawnTimer <= 0 && bossCrushed < TARGET_BOSS) {
+        const lane = Math.floor(Math.random() * 3) - 1;
+        bossRockets.push({ lane, z: 0.02 });
+        bossSpawnTimer = 0.65;
+      }
+
+      // Update & draw approaching fireworks
+      for (let i = bossRockets.length - 1; i >= 0; i--) {
+        const r = bossRockets[i];
+        r.z += dt * (0.48 + bossCrushed * 0.025);
+        const persp = r.z * r.z;
+        const ry = horizonY + persp * (GH - horizonY);
+        const halfRoadAtY = (roadTopW / 2) + persp * ((roadBotW - roadTopW) / 2);
+        const rx = GW / 2 + r.lane * halfRoadAtY * 0.58;
+        const scale = 0.35 + persp * 1.45;
+
+        gCtx.save();
+        gCtx.translate(rx, ry);
+        gCtx.scale(scale, scale);
+        drawNoisyFirework(0, -10);
+        gCtx.restore();
+
+        // Check collision with Snoopy's car at y ~ 358
+        if (ry >= 325 && ry <= 395 && Math.abs(rx - bossCarX) < 58 && bossCrushed < TARGET_BOSS) {
+          bossCrushed++;
+          playHappyPuppyChime();
+          spawnQuietStars(rx, ry - 15);
+          popups.push({ x: rx, y: ry - 30, text: "💥 ¡Apagado!", color: "#fae3a0", life: 1 });
+          gameScoreEl.textContent = `🧨 Jefe Final — Cohetes apagados: ${bossCrushed} / ${TARGET_BOSS}`;
+          bossRockets.splice(i, 1);
+
+          if (bossCrushed >= TARGET_BOSS) {
+            gameScoreEl.textContent = "🎉 ¡FELIZ 2027, MI ANI! Abriendo tu carta...";
+            spawnQuietStars(GW / 2, 220);
+            setTimeout(showLetterCard, 1200);
+          }
+          continue;
+        }
+
+        if (r.z > 1.12) {
+          bossRockets.splice(i, 1);
+        }
+      }
+
+      // Draw Snoopy's car from behind
+      drawRearSnoopyCar(bossCarX, 362, tilt);
     }
 
     function gameLoop(ts) {
@@ -1598,6 +1899,10 @@
         gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         gCtx.fill();
       }
+
+      if (gamePhase === "boss") {
+        runBossStage(dt);
+      } else {
 
       // Distant snow-capped mountains (slow parallax)
       const scrollSpeed = 200 + happyCount * 18;
@@ -1726,8 +2031,13 @@
             gameScoreEl.textContent = `🐶 Perritos felices: ${happyCount} / ${TARGET_PUPPIES}`;
 
             if (happyCount >= TARGET_PUPPIES) {
-              gameScoreEl.textContent = "🎉 ¡Todos los perritos felices! Abriendo tu carta...";
-              setTimeout(showLetterCard, 1150);
+              gameScoreEl.textContent = "🔥 ¡JEFE FINAL! ¡Mueve el carro y atropella los cohetes!";
+              setTimeout(() => {
+                gamePhase = "boss";
+                bossRockets = [];
+                bossSpawnTimer = 0.2;
+                gameScoreEl.textContent = `🧨 Jefe Final — Cohetes apagados: 0 / ${TARGET_BOSS}`;
+              }, 1100);
             }
             break;
           }
@@ -1740,7 +2050,12 @@
         }
       }
 
-      // Quiet stars when firework is extinguished
+      // Snoopy driving car along rolling street
+      const { sx, sy, angle } = getSnoopyPos();
+      drawSnoopyRescueCar(sx, sy, angle);
+      }
+
+      // Quiet stars (shared across both phases)
       for (let i = quietStars.length - 1; i >= 0; i--) {
         const qs = quietStars[i];
         qs.vy += 90 * dt;
@@ -1755,10 +2070,6 @@
         gCtx.globalAlpha = 1;
         if (qs.life <= 0) quietStars.splice(i, 1);
       }
-
-      // Snoopy driving car along rolling street
-      const { sx, sy, angle } = getSnoopyPos();
-      drawSnoopyRescueCar(sx, sy, angle);
 
       // Popups
       for (let i = popups.length - 1; i >= 0; i--) {
@@ -1790,18 +2101,39 @@
       if (gameRaf) cancelAnimationFrame(gameRaf);
     }
 
+    function updateBossSteering(clientX) {
+      const rect = gameCanvas.getBoundingClientRect();
+      const canvasX = ((clientX - rect.left) / rect.width) * GW;
+      bossTargetX = Math.max(GW / 2 - 220, Math.min(GW / 2 + 220, canvasX));
+    }
+
     gameWrap.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       ensureAudio();
-      dropQuietBubble();
+      if (gamePhase === "boss") {
+        updateBossSteering(e.clientX);
+      } else {
+        dropQuietBubble();
+      }
+    });
+
+    gameWrap.addEventListener("pointermove", (e) => {
+      if (gamePhase === "boss" && (e.buttons > 0 || e.pointerType === "touch")) {
+        updateBossSteering(e.clientX);
+      }
     });
 
     window.addEventListener("keydown", (e) => {
-      if (gameRunning && (e.code === "Space" || e.code === "ArrowDown")) {
+      keysDown[e.code] = true;
+      if (gameRunning && gamePhase === "rescue" && (e.code === "Space" || e.code === "ArrowDown")) {
         e.preventDefault();
         ensureAudio();
         dropQuietBubble();
       }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keysDown[e.code] = false;
     });
 
     // ---------- Background Twinkling Starfield ----------
