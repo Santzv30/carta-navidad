@@ -1812,20 +1812,8 @@
     }
 
     function drawRoadsideCheerers(horizonY, roadTopW, roadBotW, scrolling) {
-      // Snowy pine trees near the horizon
-      const treeZs = [0.22, 0.34];
-      for (const tz of treeZs) {
-        const p = tz * tz;
-        const y = horizonY + p * (GH - horizonY);
-        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
-        const sc = 0.45 + p * 0.55;
-        drawPineTree(GW / 2 - halfRoad - 45 * sc, y, sc);
-        drawPineTree(GW / 2 + halfRoad + 45 * sc, y, sc);
-      }
-
-      // Upright 3D Stepped Stadium Bleachers (gradas reales con escalones y barandal)
-      const zFront = 0.48;
-      const zBack = 0.94;
+      const zFront = 0.22;
+      const zBack = 1.0;
       const p1 = zFront * zFront;
       const p2 = zBack * zBack;
       const yTop = horizonY + p1 * (GH - horizonY);
@@ -1833,34 +1821,59 @@
       const hrTop = (roadTopW / 2) + p1 * ((roadBotW - roadTopW) / 2);
       const hrBot = (roadTopW / 2) + p2 * ((roadBotW - roadTopW) / 2);
 
-      [-1, 1].forEach((side) => {
-        const inTopX = GW / 2 + side * (hrTop + 22);
-        const inBotX = GW / 2 + side * (hrBot + 26);
-        const outTopX = GW / 2 + side * (hrTop + 150);
-        const outBotX = GW / 2 + side * (hrBot + 205);
+      // 1) Snowy pine trees BEHIND the bleachers (drawn first so bleachers sit in front!)
+      const treeZs = [0.24, 0.36, 0.48, 0.60, 0.72, 0.84];
+      for (const tz of treeZs) {
+        const p = tz * tz;
+        const y = horizonY + p * (GH - horizonY);
+        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+        const sc = 0.55 + p * 0.85;
+        const treeOff = halfRoad + 105 + p * 120;
+        drawPineTree(GW / 2 - treeOff, y - 16 - p * 26, sc);
+        drawPineTree(GW / 2 + treeOff, y - 16 - p * 26, sc);
+      }
 
-        // 3 upright stepped stadium tiers (each tier goes UP vertically!)
+      // 2) Long, expanding 3D Stadium Bleachers from horizon (z=0.22) to bottom (z=1.0)
+      [-1, 1].forEach((side) => {
+        const inTopX = GW / 2 + side * (hrTop + 14);
+        const inBotX = GW / 2 + side * (hrBot + 24);
+        const wTop = 26;
+        const wBot = 62;
+
         const tiers = [
-          { x0Top: inTopX, x0Bot: inBotX, x1Top: inTopX + side * 42, x1Bot: inBotX + side * 56, hTop: 14, hBot: 22, fill: "#381c40", seat: "#693270" },
-          { x0Top: inTopX + side * 42, x0Bot: inBotX + side * 56, x1Top: inTopX + side * 84, x1Bot: inBotX + side * 112, hTop: 28, hBot: 44, fill: "#2e1636", seat: "#592861" },
-          { x0Top: inTopX + side * 84, x0Bot: inBotX + side * 112, x1Top: outTopX, x1Bot: outBotX, hTop: 42, hBot: 66, fill: "#24102b", seat: "#4a1f52" }
+          {
+            x0Top: inTopX, x0Bot: inBotX,
+            x1Top: inTopX + side * wTop, x1Bot: inBotX + side * wBot,
+            hPrevTop: 0, hPrevBot: 0, hTop: 8, hBot: 22,
+            fill: "#381c40", seat: "#693270"
+          },
+          {
+            x0Top: inTopX + side * wTop, x0Bot: inBotX + side * wBot,
+            x1Top: inTopX + side * wTop * 2, x1Bot: inBotX + side * wBot * 2,
+            hPrevTop: 8, hPrevBot: 22, hTop: 16, hBot: 44,
+            fill: "#2e1636", seat: "#592861"
+          },
+          {
+            x0Top: inTopX + side * wTop * 2, x0Bot: inBotX + side * wBot * 2,
+            x1Top: inTopX + side * wTop * 3.1, x1Bot: inBotX + side * wBot * 3.1,
+            hPrevTop: 16, hPrevBot: 44, hTop: 24, hBot: 66,
+            fill: "#24102b", seat: "#4a1f52"
+          }
         ];
 
         for (const t of tiers) {
-          // Vertical front riser wall
           gCtx.fillStyle = t.fill;
           gCtx.strokeStyle = "#180b1f";
           gCtx.lineWidth = 1.4;
           gCtx.beginPath();
-          gCtx.moveTo(t.x0Top, yTop - (t.hTop - 14));
-          gCtx.lineTo(t.x0Bot, yBot - (t.hBot - 22));
+          gCtx.moveTo(t.x0Top, yTop - t.hPrevTop);
+          gCtx.lineTo(t.x0Bot, yBot - t.hPrevBot);
           gCtx.lineTo(t.x0Bot, yBot - t.hBot);
           gCtx.lineTo(t.x0Top, yTop - t.hTop);
           gCtx.closePath();
           gCtx.fill();
           gCtx.stroke();
 
-          // Horizontal bench seat
           gCtx.fillStyle = t.seat;
           gCtx.beginPath();
           gCtx.moveTo(t.x0Top, yTop - t.hTop);
@@ -1874,21 +1887,23 @@
 
         // Gold front stadium handrail
         gCtx.strokeStyle = "#f0c96a";
-        gCtx.lineWidth = 2.4;
+        gCtx.lineWidth = 2.2;
         gCtx.beginPath();
-        gCtx.moveTo(inTopX, yTop - 12);
+        gCtx.moveTo(inTopX, yTop - 6);
         gCtx.lineTo(inBotX, yBot - 18);
         gCtx.stroke();
       });
 
-      // Puppies seated neatly on the stadium bench rows!
+      // 3) Puppies seated along the long stadium stands
       const stadiumSeats = [
-        { side: -1, z: 0.62, tier: 0, breed: "golden", msg: "¡Tú puedes! 🐾" },
-        { side: -1, z: 0.74, tier: 1, breed: "pug", msg: "¡Dale Snoopy! 💖" },
-        { side: -1, z: 0.85, tier: 0, breed: "spotted", msg: "" },
-        { side: 1, z: 0.63, tier: 0, breed: "husky", msg: "¡Apágalos! 💥" },
-        { side: 1, z: 0.76, tier: 1, breed: "golden", msg: "¡Sííí! 🎉" },
-        { side: 1, z: 0.86, tier: 0, breed: "pug", msg: "" }
+        { side: -1, z: 0.42, tier: 0, breed: "golden", msg: "" },
+        { side: -1, z: 0.58, tier: 1, breed: "pug", msg: "¡Tú puedes! 🐾" },
+        { side: -1, z: 0.72, tier: 0, breed: "spotted", msg: "¡Dale Snoopy! 💖" },
+        { side: -1, z: 0.86, tier: 1, breed: "husky", msg: "" },
+        { side: 1, z: 0.44, tier: 0, breed: "husky", msg: "" },
+        { side: 1, z: 0.60, tier: 1, breed: "golden", msg: "¡Apágalos! 💥" },
+        { side: 1, z: 0.75, tier: 0, breed: "pug", msg: "¡Sííí! 🎉" },
+        { side: 1, z: 0.88, tier: 1, breed: "spotted", msg: "" }
       ];
 
       for (const s of stadiumSeats) {
@@ -1897,11 +1912,12 @@
         const baseRoadY = horizonY + p * (GH - horizonY);
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
 
-        const hLift = s.tier === 0 ? (14 + tNorm * 8) : (28 + tNorm * 16);
-        const xOff = s.tier === 0 ? (44 + tNorm * 12) : (88 + tNorm * 22);
+        const wTier = 26 + tNorm * 36;
+        const hLift = s.tier === 0 ? (8 + tNorm * 14) : (16 + tNorm * 28);
+        const xOff = 14 + tNorm * 10 + (s.tier === 0 ? wTier * 0.5 : wTier * 1.5);
         const px = GW / 2 + s.side * (halfRoad + xOff);
         const py = baseRoadY - hLift;
-        const sc = 0.76 + p * 0.38;
+        const sc = 0.55 + p * 0.52;
 
         gCtx.save();
         gCtx.translate(px, py);
@@ -1919,6 +1935,44 @@
           gCtx.fillText(s.msg, 0, -44);
         }
         gCtx.restore();
+      }
+
+      // 4) Tall stadium lights ABOVE the bleachers (drawn on top!)
+      const lampZs = [0.35, 0.62, 0.88];
+      for (const lz of lampZs) {
+        const tNorm = (lz - zFront) / (zBack - zFront);
+        const p = lz * lz;
+        const ly = horizonY + p * (GH - horizonY);
+        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+        const sc = 0.5 + p * 0.75;
+        const wTier = 26 + tNorm * 36;
+        const topH = 24 + tNorm * 42;
+
+        [-1, 1].forEach((side) => {
+          const lx = GW / 2 + side * (halfRoad + 14 + tNorm * 10 + wTier * 2.95);
+          const baseStandY = ly - topH;
+          const bulbY = baseStandY - 38 * sc;
+
+          gCtx.strokeStyle = "#1a0e24";
+          gCtx.lineWidth = 3 * sc;
+          gCtx.beginPath();
+          gCtx.moveTo(lx, baseStandY);
+          gCtx.lineTo(lx, bulbY);
+          gCtx.stroke();
+
+          const glow = gCtx.createRadialGradient(lx, bulbY, 2 * sc, lx, bulbY, 28 * sc);
+          glow.addColorStop(0, "rgba(255, 225, 130, 0.75)");
+          glow.addColorStop(1, "rgba(255, 225, 130, 0)");
+          gCtx.fillStyle = glow;
+          gCtx.beginPath();
+          gCtx.arc(lx, bulbY, 28 * sc, 0, Math.PI * 2);
+          gCtx.fill();
+
+          gCtx.fillStyle = "#fff3c4";
+          gCtx.beginPath();
+          gCtx.arc(lx, bulbY, 4.2 * sc, 0, Math.PI * 2);
+          gCtx.fill();
+        });
       }
     }
 
@@ -1973,38 +2027,6 @@
       gCtx.moveTo(GW / 2 + roadTopW / 2, horizonY);
       gCtx.lineTo(GW / 2 + roadBotW / 2, GH);
       gCtx.stroke();
-
-      // Warm glowing streetlamps along both sides of the 3D road
-      const lampZs = [0.28, 0.56, 0.84];
-      for (const lz of lampZs) {
-        const z = scrolling ? ((lz + bossRoadScroll * 0.5) % 0.96) : lz;
-        const p = z * z;
-        const ly = horizonY + p * (GH - horizonY);
-        const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
-        const sc = 0.45 + p * 0.8;
-        [-1, 1].forEach((side) => {
-          const lx = GW / 2 + side * (halfRoad + 14 * sc);
-          // Lamp post
-          gCtx.strokeStyle = "#2b1d33";
-          gCtx.lineWidth = 2.5 * sc;
-          gCtx.beginPath();
-          gCtx.moveTo(lx, ly);
-          gCtx.lineTo(lx, ly - 46 * sc);
-          gCtx.stroke();
-          // Warm golden glow
-          const glow = gCtx.createRadialGradient(lx, ly - 46 * sc, 2 * sc, lx, ly - 46 * sc, 22 * sc);
-          glow.addColorStop(0, "rgba(255, 225, 130, 0.7)");
-          glow.addColorStop(1, "rgba(255, 225, 130, 0)");
-          gCtx.fillStyle = glow;
-          gCtx.beginPath();
-          gCtx.arc(lx, ly - 46 * sc, 22 * sc, 0, Math.PI * 2);
-          gCtx.fill();
-          gCtx.fillStyle = "#fff3c4";
-          gCtx.beginPath();
-          gCtx.arc(lx, ly - 46 * sc, 3.5 * sc, 0, Math.PI * 2);
-          gCtx.fill();
-        });
-      }
     }
 
     function runBossStage(dt) {
