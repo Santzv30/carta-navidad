@@ -1812,86 +1812,104 @@
     }
 
     function drawRoadsideCheerers(horizonY, roadTopW, roadBotW, scrolling) {
-      // Snowy pine trees along roadside
-      const treeZs = [0.22, 0.42, 0.62, 0.82];
+      // Snowy pine trees near the horizon
+      const treeZs = [0.22, 0.34];
       for (const tz of treeZs) {
-        const z = scrolling ? ((tz + bossRoadScroll * 0.5) % 0.95) : tz;
-        const p = z * z;
+        const p = tz * tz;
         const y = horizonY + p * (GH - horizonY);
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
-        const sc = 0.45 + p * 0.7;
-        drawPineTree(GW / 2 - halfRoad - 65 * sc, y, sc);
-        drawPineTree(GW / 2 + halfRoad + 65 * sc, y, sc);
+        const sc = 0.45 + p * 0.55;
+        drawPineTree(GW / 2 - halfRoad - 45 * sc, y, sc);
+        drawPineTree(GW / 2 + halfRoad + 45 * sc, y, sc);
       }
 
-      // Stationary Stadium Bleachers (gradas) on left & right with puppies seated cheering!
-      const zStart = 0.42;
-      const zEnd = 0.92;
-      const p1 = zStart * zStart;
-      const p2 = zEnd * zEnd;
-      const y1 = horizonY + p1 * (GH - horizonY);
-      const y2 = horizonY + p2 * (GH - horizonY);
-      const hr1 = (roadTopW / 2) + p1 * ((roadBotW - roadTopW) / 2);
-      const hr2 = (roadTopW / 2) + p2 * ((roadBotW - roadTopW) / 2);
+      // Upright 3D Stepped Stadium Bleachers (gradas reales con escalones y barandal)
+      const zFront = 0.48;
+      const zBack = 0.94;
+      const p1 = zFront * zFront;
+      const p2 = zBack * zBack;
+      const yTop = horizonY + p1 * (GH - horizonY);
+      const yBot = horizonY + p2 * (GH - horizonY);
+      const hrTop = (roadTopW / 2) + p1 * ((roadBotW - roadTopW) / 2);
+      const hrBot = (roadTopW / 2) + p2 * ((roadBotW - roadTopW) / 2);
 
       [-1, 1].forEach((side) => {
-        const xFrontTop = GW / 2 + side * (hr1 + 18);
-        const xBackTop = GW / 2 + side * (hr1 + 110);
-        const xFrontBot = GW / 2 + side * (hr2 + 24);
-        const xBackBot = GW / 2 + side * (hr2 + 150);
+        const inTopX = GW / 2 + side * (hrTop + 22);
+        const inBotX = GW / 2 + side * (hrBot + 26);
+        const outTopX = GW / 2 + side * (hrTop + 150);
+        const outBotX = GW / 2 + side * (hrBot + 205);
 
-        // Tier 1 (lower bleacher)
-        gCtx.fillStyle = "#3a1e42";
+        // 3 upright stepped stadium tiers (each tier goes UP vertically!)
+        const tiers = [
+          { x0Top: inTopX, x0Bot: inBotX, x1Top: inTopX + side * 42, x1Bot: inBotX + side * 56, hTop: 14, hBot: 22, fill: "#381c40", seat: "#693270" },
+          { x0Top: inTopX + side * 42, x0Bot: inBotX + side * 56, x1Top: inTopX + side * 84, x1Bot: inBotX + side * 112, hTop: 28, hBot: 44, fill: "#2e1636", seat: "#592861" },
+          { x0Top: inTopX + side * 84, x0Bot: inBotX + side * 112, x1Top: outTopX, x1Bot: outBotX, hTop: 42, hBot: 66, fill: "#24102b", seat: "#4a1f52" }
+        ];
+
+        for (const t of tiers) {
+          // Vertical front riser wall
+          gCtx.fillStyle = t.fill;
+          gCtx.strokeStyle = "#180b1f";
+          gCtx.lineWidth = 1.4;
+          gCtx.beginPath();
+          gCtx.moveTo(t.x0Top, yTop - (t.hTop - 14));
+          gCtx.lineTo(t.x0Bot, yBot - (t.hBot - 22));
+          gCtx.lineTo(t.x0Bot, yBot - t.hBot);
+          gCtx.lineTo(t.x0Top, yTop - t.hTop);
+          gCtx.closePath();
+          gCtx.fill();
+          gCtx.stroke();
+
+          // Horizontal bench seat
+          gCtx.fillStyle = t.seat;
+          gCtx.beginPath();
+          gCtx.moveTo(t.x0Top, yTop - t.hTop);
+          gCtx.lineTo(t.x1Top, yTop - t.hTop);
+          gCtx.lineTo(t.x1Bot, yBot - t.hBot);
+          gCtx.lineTo(t.x0Bot, yBot - t.hBot);
+          gCtx.closePath();
+          gCtx.fill();
+          gCtx.stroke();
+        }
+
+        // Gold front stadium handrail
         gCtx.strokeStyle = "#f0c96a";
-        gCtx.lineWidth = 1.6;
+        gCtx.lineWidth = 2.4;
         gCtx.beginPath();
-        gCtx.moveTo(xFrontTop, y1);
-        gCtx.lineTo(xBackTop, y1 - 14);
-        gCtx.lineTo(xBackBot, y2 - 22);
-        gCtx.lineTo(xFrontBot, y2);
-        gCtx.closePath();
-        gCtx.fill();
-        gCtx.stroke();
-
-        // Tier 2 (upper bleacher)
-        gCtx.fillStyle = "#4d2757";
-        gCtx.beginPath();
-        gCtx.moveTo(xBackTop, y1 - 14);
-        gCtx.lineTo(xBackTop + side * 42, y1 - 28);
-        gCtx.lineTo(xBackBot + side * 56, y2 - 42);
-        gCtx.lineTo(xBackBot, y2 - 22);
-        gCtx.closePath();
-        gCtx.fill();
+        gCtx.moveTo(inTopX, yTop - 12);
+        gCtx.lineTo(inBotX, yBot - 18);
         gCtx.stroke();
       });
 
-      // Puppies seated firmly on the stadium bleachers!
+      // Puppies seated neatly on the stadium bench rows!
       const stadiumSeats = [
-        { side: -1, z: 0.56, tier: 0, breed: "golden", msg: "¡Tú puedes! 🐾" },
-        { side: -1, z: 0.72, tier: 1, breed: "pug", msg: "¡Dale Snoopy! 💖" },
-        { side: -1, z: 0.84, tier: 0, breed: "spotted", msg: "" },
-        { side: 1, z: 0.58, tier: 0, breed: "husky", msg: "¡Apágalos! 💥" },
-        { side: 1, z: 0.74, tier: 1, breed: "golden", msg: "¡Sííí! 🎉" },
+        { side: -1, z: 0.62, tier: 0, breed: "golden", msg: "¡Tú puedes! 🐾" },
+        { side: -1, z: 0.74, tier: 1, breed: "pug", msg: "¡Dale Snoopy! 💖" },
+        { side: -1, z: 0.85, tier: 0, breed: "spotted", msg: "" },
+        { side: 1, z: 0.63, tier: 0, breed: "husky", msg: "¡Apágalos! 💥" },
+        { side: 1, z: 0.76, tier: 1, breed: "golden", msg: "¡Sííí! 🎉" },
         { side: 1, z: 0.86, tier: 0, breed: "pug", msg: "" }
       ];
 
       for (const s of stadiumSeats) {
+        const tNorm = (s.z - zFront) / (zEnd - zFront);
         const p = s.z * s.z;
         const baseRoadY = horizonY + p * (GH - horizonY);
         const halfRoad = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
-        const seatOffset = s.tier === 0 ? (48 + p * 30) : (98 + p * 44);
-        const seatLift = s.tier === 0 ? (6 + p * 8) : (18 + p * 14);
-        const px = GW / 2 + s.side * (halfRoad + seatOffset);
-        const py = baseRoadY - seatLift;
-        const sc = 0.78 + p * 0.42;
+
+        const hLift = s.tier === 0 ? (14 + tNorm * 8) : (28 + tNorm * 16);
+        const xOff = s.tier === 0 ? (44 + tNorm * 12) : (88 + tNorm * 22);
+        const px = GW / 2 + s.side * (halfRoad + xOff);
+        const py = baseRoadY - hLift;
+        const sc = 0.76 + p * 0.38;
 
         gCtx.save();
         gCtx.translate(px, py);
         gCtx.scale(sc, sc);
         drawPuppy(0, 0, "#d99b66", true, 0, s.breed, s.side < 0 ? "right" : "left");
 
-        if (s.msg) {
-          gCtx.fillStyle = "rgba(255, 253, 248, 0.92)";
+        if (!scrolling && s.msg) {
+          gCtx.fillStyle = "rgba(255, 253, 248, 0.94)";
           gCtx.beginPath();
           gCtx.roundRect(-42, -56, 84, 17, 8);
           gCtx.fill();
