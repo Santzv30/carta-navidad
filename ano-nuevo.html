@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Año Nuevo 2027, mi Ani! 🎆🍓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-night: #140814;
+      --bg-deep: #2a0f24;
+      --raspberry: #c81d4e;
+      --raspberry-dark: #8f1136;
+      --raspberry-light: #ff6b8b;
+      --cream: #fff9f2;
+      --paper: #fffdf9;
+      --gold: #e7b84d;
+      --ink: #2d2024;
+      --muted: #6e5860;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Quicksand", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #3b122c 0%, var(--bg-night) 65%, #0d050c 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      position: relative;
+    }
+
+    #sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top golden & raspberry New Year's lights */
+    .lights-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+      padding: 0 8px;
+    }
+
+    .bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 55% 55%;
+      position: relative;
+      margin-top: 6px;
+      animation: twinkle 2s infinite ease-in-out alternate;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 3px;
+      width: 6px;
+      height: 6px;
+      background: #2b2b2b;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .bulb:nth-child(3n + 1) {
+      background: #ffd166;
+      box-shadow: 0 0 12px #ffd166;
+      animation-delay: 0s;
+    }
+    .bulb:nth-child(3n + 2) {
+      background: #ff4d79;
+      box-shadow: 0 0 12px #ff4d79;
+      animation-delay: 0.6s;
+    }
+    .bulb:nth-child(3n + 3) {
+      background: #fff3c4;
+      box-shadow: 0 0 12px #ffe8a3;
+      animation-delay: 1.2s;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Envelope View */
+    .envelope-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: floatGentle 4s ease-in-out infinite;
+      cursor: pointer;
+      user-select: none;
+      perspective: 1200px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-wrapper.fading {
+      opacity: 0;
+      transform: scale(1.06) translateY(-16px);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.hidden {
+      display: none;
+    }
+
+    .envelope-wrapper.opening .open-hint {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .envelope {
+      position: relative;
+      width: min(370px, 88vw);
+      height: 240px;
+      background: linear-gradient(145deg, #fff5eb, #f5e2d3);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(231, 184, 77, 0.48);
+      overflow: visible;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .envelope-wrapper:hover .envelope {
+      transform: scale(1.03) rotate(-0.8deg);
+      box-shadow: 0 28px 70px rgba(231, 184, 77, 0.35), 0 0 0 2px rgba(231, 184, 77, 0.75);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ecd2be, #f7e6d7);
+      border-radius: 16px;
+      z-index: 1;
+    }
+
+    .envelope-letter-peek {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      height: 195px;
+      background: #fffdf9;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(200, 29, 78, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .envelope-letter-peek span {
+      font-family: "Dancing Script", cursive;
+      font-size: 1.45rem;
+      color: var(--raspberry);
+    }
+
+    .envelope-letter-peek small {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .envelope.open .envelope-letter-peek {
+      opacity: 1;
+      transform: translateY(-88px) scale(1.02);
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 132px;
+      background: linear-gradient(180deg, #eed3bf, #fae8d9);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 16px 16px 0 0;
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-bottom: 1px solid rgba(143, 17, 54, 0.12);
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(0deg, #edd0bc, #f8e7da);
+      clip-path: polygon(0 100%, 0 18%, 50% 62%, 100% 18%, 100% 100%);
+      border-radius: 0 0 16px 16px;
+      z-index: 3;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 112px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e0285d, var(--raspberry-dark));
+      box-shadow: 0 6px 16px rgba(95, 7, 34, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      border: 2px dashed rgba(255, 214, 224, 0.45);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.32s ease;
+    }
+
+    .envelope.open .wax-seal {
+      transform: translate(-50%, -50%) scale(1.35) rotate(18deg);
+      opacity: 0;
+    }
+
+    .envelope-label {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-family: "Dancing Script", cursive;
+      font-size: 1.35rem;
+      color: var(--raspberry-dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.open .envelope-label {
+      opacity: 0;
+    }
+
+    .open-hint {
+      margin-top: 18px;
+      color: #f3cbd6;
+      font-size: 0.95rem;
+      letter-spacing: 0.4px;
+      opacity: 0.9;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Mini-Game Card */
+    .game-card {
+      display: none;
+      width: 100%;
+      max-width: 920px;
+      background: linear-gradient(160deg, #241022, #150915);
+      border-radius: 26px;
+      padding: 24px 22px 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(231, 184, 77, 0.48);
+      text-align: center;
+      color: #fff9f2;
+      animation: cardReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .game-card.visible {
+      display: block;
+    }
+
+    .game-title {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      color: #ffe3eb;
+      margin-bottom: 8px;
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 227, 235, 0.2);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .game-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(231, 184, 77, 0.28);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Letter Card */
+    .letter-card {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      background: var(--paper);
+      border-radius: 24px;
+      padding: 36px 28px 34px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(231, 184, 77, 0.42);
+      position: relative;
+      overflow: hidden;
+      animation: cardReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-card.visible {
+      display: block;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(48px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .letter-card.visible .reveal-item {
+      opacity: 0;
+      animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .letter-card.visible .reveal-1 { animation-delay: 0.12s; }
+    .letter-card.visible .reveal-2 { animation-delay: 0.28s; }
+    .letter-card.visible .reveal-3 { animation-delay: 0.44s; }
+    .letter-card.visible .reveal-4 { animation-delay: 0.6s; }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1.5px dashed rgba(200, 29, 78, 0.25);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .illustration-wrap {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 8px;
+      position: relative;
+      z-index: 2;
+      animation: snoopyBob 4.5s ease-in-out infinite;
+    }
+
+    @keyframes snoopyBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .illustration-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      mix-blend-mode: multiply;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--raspberry), var(--raspberry-dark));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(231, 184, 77, 0.55);
+    }
+
+    .letter-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      color: var(--raspberry-dark);
+      line-height: 1.15;
+    }
+
+    .letter-body {
+      position: relative;
+      z-index: 2;
+      font-size: 1.05rem;
+      line-height: 1.82;
+      color: var(--ink);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .letter-body p {
+      margin-bottom: 16px;
+    }
+
+    .salutation {
+      font-family: "Dancing Script", cursive;
+      font-size: 1.85rem;
+      color: var(--raspberry);
+      margin-bottom: 12px !important;
+    }
+
+    .highlight {
+      color: var(--raspberry-dark);
+      font-weight: 700;
+    }
+
+    .signature-block {
+      position: relative;
+      z-index: 2;
+      max-width: 580px;
+      margin: 20px auto 0;
+      text-align: right;
+    }
+
+    .signature-closing {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .signature-name {
+      font-family: "Dancing Script", cursive;
+      font-size: 2.1rem;
+      color: var(--raspberry);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 10px 28px;
+      }
+
+      .stage {
+        margin-top: 20px;
+      }
+
+      .envelope {
+        width: min(320px, 88vw);
+        height: 210px;
+      }
+
+      .envelope-flap {
+        height: 118px;
+      }
+
+      .envelope-bottom {
+        height: 124px;
+      }
+
+      .wax-seal {
+        top: 96px;
+        width: 58px;
+        height: 58px;
+        font-size: 1.45rem;
+      }
+
+      .envelope-label {
+        font-size: 1.2rem;
+        padding: 5px 15px;
+        bottom: 16px;
+      }
+
+      .game-card {
+        padding: 14px 10px 14px;
+        border-radius: 18px;
+      }
+
+      .game-title {
+        font-size: 1.32rem;
+        margin-bottom: 6px;
+      }
+
+      .game-hud {
+        margin-bottom: 10px;
+        font-size: 0.88rem;
+      }
+
+      .game-canvas-wrap {
+        border-radius: 12px;
+      }
+
+      .letter-card {
+        padding: 24px 16px 24px;
+        border-radius: 18px;
+      }
+
+      .illustration-wrap {
+        max-width: 250px;
+      }
+
+      .letter-title {
+        font-size: 1.82rem;
+      }
+
+      .letter-body {
+        font-size: 0.96rem;
+        line-height: 1.72;
+      }
+
+      .salutation {
+        font-size: 1.58rem;
+      }
+
+      .signature-name {
+        font-size: 1.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- New Year's lights -->
+  <div class="lights-bar" aria-hidden="true">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <!-- Golden & white New Year's sparkles -->
+  <canvas id="sparkle-canvas"></canvas>
+
+  <main class="stage">
+    <!-- Closed Envelope -->
+    <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir carta de Año Nuevo">
+      <div class="envelope" id="envelope">
+        <div class="envelope-back"></div>
+        <div class="envelope-letter-peek">
+          <span>¡Feliz Año Nuevo 2027, mi Ani! 🎆</span>
+          <small>Con Snoopy y frambuesas para ti 🍓</small>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-bottom"></div>
+        <div class="wax-seal">🥂</div>
+        <div class="envelope-label" id="envelope-to">Para: mi Ani 🍓</div>
+      </div>
+      <div class="open-hint">✨ Toca el sobre para abrirlo ✨</div>
+    </div>
+
+    <!-- Snoopy New Year 2027 Fireworks Mini-Game -->
+    <section class="game-card" id="game-card" aria-label="Minijuego de Snoopy en Año Nuevo">
+      <h2 class="game-title">🎆 ¡Ayuda a Snoopy a encender los deseos de 2027!</h2>
+      <div class="game-hud">
+        <span class="hud-pill" id="game-score">✨ Deseos: 0 / 10</span>
+      </div>
+      <div class="game-canvas-wrap" id="game-canvas-wrap">
+        <canvas id="game-canvas" width="800" height="420"></canvas>
+      </div>
+    </section>
+
+    <!-- Opened Letter -->
+    <article class="letter-card" id="letter-card">
+      <div class="illustration-wrap reveal-item reveal-1">
+        <img src="snoopy-ano-nuevo.jpg"
+          alt="Snoopy con gorrito dorado de Año Nuevo, bufanda de frambuesa, bengala y frambuesas" />
+      </div>
+
+      <header class="letter-header reveal-item reveal-2">
+        <div class="date-badge">Año Nuevo 2027 🎆🍓</div>
+        <h1 class="letter-title">¡Feliz Año Nuevo 2027, mi Ani!</h1>
+      </header>
+
+      <section class="letter-body reveal-item reveal-3">
+        <p class="salutation" id="letter-to">Para mi Ani,</p>
+
+        <p>
+          Se termina este 2026 y lo mejor que me dejó el año fuiste tú. Cada risa,
+          cada abrazo y cada momento a tu lado hicieron que estos meses pasaran
+          volando y se volvieran mis recuerdos favoritos.
+        </p>
+
+        <p>
+          Hoy empezamos juntos un <span class="highlight">2027</span> lleno de
+          sueños por cumplir. Quiero seguir caminando de tu mano, celebrando tus
+          logros, cuidándote siempre y disfrutando nuestra historia tan dulce como
+          las <span class="highlight">frambuesas</span> y tan alegre como
+          <span class="highlight">Snoopy</span> bajo los fuegos artificiales.
+        </p>
+
+        <p>
+          Gracias por ser mi hogar, mi persona favorita y mi mejor comienzo de año.
+          Que este 2027 nos regale infinitos momentos juntitos. ¡Te amo muchísimo!
+        </p>
+      </section>
+
+      <div class="signature-block reveal-item reveal-4">
+        <div class="signature-closing">Con todo mi amor para este 2027,</div>
+        <div class="signature-name" id="letter-from">Tu novio que te adora ❤️</div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    // ---------- Personalization via URL (?para=...&de=...) ----------
+    const params = new URLSearchParams(window.location.search);
+    const defaultTo = params.get("para") || "mi Ani";
+    const defaultFrom = params.get("de") || "Tu novio que te adora ❤️";
+
+    const envelopeToEl = document.getElementById("envelope-to");
+    const letterToEl = document.getElementById("letter-to");
+    const letterFromEl = document.getElementById("letter-from");
+
+    function applyNames(toName, fromName) {
+      envelopeToEl.textContent = `Para: ${toName} 🍓`;
+      letterToEl.textContent = `Para ${toName},`;
+      letterFromEl.textContent = fromName;
+    }
+    applyNames(defaultTo, defaultFrom);
+
+    // ---------- Envelope Open ----------
+    const envelopeWrapper = document.getElementById("envelope-wrapper");
+    const envelope = document.getElementById("envelope");
+    const gameCard = document.getElementById("game-card");
+    const letterCard = document.getElementById("letter-card");
+
+    function showLetterCard() {
+      gameCard.classList.remove("visible");
+      stopMiniGame();
+      letterCard.classList.add("visible");
+    }
+
+    function openEnvelope() {
+      if (envelope.classList.contains("open")) return;
+      envelopeWrapper.classList.add("opening");
+      envelope.classList.add("open");
+      ensureAudio();
+
+      setTimeout(() => {
+        envelopeWrapper.classList.add("fading");
+      }, 820);
+
+      setTimeout(() => {
+        envelopeWrapper.classList.add("hidden");
+        envelopeWrapper.classList.remove("fading", "opening");
+        gameCard.classList.add("visible");
+        startMiniGame();
+      }, 1220);
+    }
+
+    envelopeWrapper.addEventListener("click", openEnvelope);
+    envelopeWrapper.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // ---------- Audio SFX (Chime & Firework Pop) ----------
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playFireworkChime() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = f;
+        g.gain.setValueAtTime(0.001, now + i * 0.045);
+        g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.045 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.25);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.28);
+      });
+    }
+
+    // ---------- Snoopy New Year 2027 Mini-Game (60 FPS Lag-Free) ----------
+    const gameCanvas = document.getElementById("game-canvas");
+    const gCtx = gameCanvas.getContext("2d", { alpha: false });
+    const gameScoreEl = document.getElementById("game-score");
+    const gameWrap = document.getElementById("game-canvas-wrap");
+
+    const GW = 800;
+    const GH = 420;
+    const TARGET_WISHES = 10;
+
+    let gameRunning = false;
+    let gameRaf = null;
+    let lastTime = 0;
+    let wishCount = 0;
+    let gameTime = 0;
+    let windForce = 0;
+    let hillOffset = 0;
+    let treeOffset = 0;
+    let sparks = [];
+    let lanterns = [];
+    let fireworks = [];
+    let popups = [];
+
+    const gameStars = Array.from({ length: 52 }, () => ({
+      x: Math.random() * GW,
+      y: Math.random() * 240,
+      r: Math.random() * 1.6 + 0.6,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function spawnLantern(xPos) {
+      const colors = ["#e0285d", "#e7b84d", "#ff6b8b", "#9b5de5", "#00bbf9"];
+      return {
+        x: xPos,
+        y: GH - 96 - Math.floor(Math.random() * 44),
+        w: 58,
+        h: 64,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        lit: false,
+        bobPhase: Math.random() * Math.PI * 2
+      };
+    }
+
+    function updateWind() {
+      if (wishCount < 3) {
+        windForce = 0;
+      } else {
+        const dir = wishCount % 2 === 0 ? 1 : -1;
+        windForce = dir * (28 + (wishCount - 3) * 12);
+      }
+    }
+
+    function resetMiniGame() {
+      wishCount = 0;
+      gameTime = 0;
+      hillOffset = 0;
+      treeOffset = 0;
+      sparks = [];
+      fireworks = [];
+      popups = [];
+      lanterns = [spawnLantern(460), spawnLantern(700), spawnLantern(940)];
+      gameScoreEl.textContent = `✨ Deseos: 0 / ${TARGET_WISHES}`;
+      updateWind();
+    }
+
+    function getSnoopyPos() {
+      const sx = 190 + Math.sin(gameTime * 1.45) * 68;
+      const sy = 76 + Math.sin(gameTime * 2.6) * 10;
+      return { sx, sy };
+    }
+
+    function dropWishStar() {
+      if (!gameRunning || wishCount >= TARGET_WISHES) return;
+      if (sparks.length >= 2) return;
+      const { sx, sy } = getSnoopyPos();
+      sparks.push({ x: sx, y: sy + 34, vx: 0, vy: 195 });
+    }
+
+    function spawnFireworkBurst(x, y, baseColor) {
+      const palette = [baseColor, "#ffd166", "#ff8fa3", "#ffffff", "#4cd98c"];
+      for (let i = 0; i < 22; i++) {
+        const angle = (Math.PI * 2 * i) / 22 + Math.random() * 0.2;
+        const speed = 70 + Math.random() * 110;
+        fireworks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: palette[i % palette.length],
+          r: 2.2 + Math.random() * 1.8,
+          life: 1
+        });
+      }
+    }
+
+    function drawPineTree(x, baseY, scale) {
+      gCtx.save();
+      gCtx.translate(x, baseY);
+      gCtx.scale(scale, scale);
+
+      gCtx.fillStyle = "#3b1f26";
+      gCtx.fillRect(-5, -14, 10, 14);
+
+      const tiers = [
+        { y: -12, w: 32, h: 26 },
+        { y: -27, w: 26, h: 24 },
+        { y: -42, w: 18, h: 22 }
+      ];
+      for (const t of tiers) {
+        gCtx.fillStyle = "#193c36";
+        gCtx.beginPath();
+        gCtx.moveTo(-t.w / 2, t.y);
+        gCtx.lineTo(0, t.y - t.h);
+        gCtx.lineTo(t.w / 2, t.y);
+        gCtx.closePath();
+        gCtx.fill();
+      }
+      gCtx.restore();
+    }
+
+    function drawSnoopyNewYearSleigh(x, y) {
+      gCtx.save();
+      gCtx.translate(x, y);
+      gCtx.scale(1.16, 1.16);
+
+      // Golden sparkle trail
+      for (let i = 1; i <= 5; i++) {
+        const alpha = 0.6 - i * 0.1;
+        gCtx.fillStyle = `rgba(255, 215, 110, ${alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(-46 - i * 13, 18 + Math.sin(gameTime * 8 + i) * 4, 3.6 - i * 0.45, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      // Gold sleigh runners
+      gCtx.strokeStyle = "#e7b84d";
+      gCtx.lineWidth = 3.5;
+      gCtx.lineCap = "round";
+      gCtx.beginPath();
+      gCtx.moveTo(-48, 36);
+      gCtx.quadraticCurveTo(0, 40, 50, 29);
+      gCtx.moveTo(-24, 30);
+      gCtx.lineTo(-24, 36);
+      gCtx.moveTo(20, 30);
+      gCtx.lineTo(20, 34);
+      gCtx.stroke();
+
+      // Sleigh body
+      gCtx.fillStyle = "#c81d4e";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 2.4;
+      gCtx.beginPath();
+      gCtx.roundRect(-42, 4, 84, 27, 10);
+      gCtx.fill();
+      gCtx.stroke();
+
+      gCtx.fillStyle = "#ffd166";
+      gCtx.fillRect(-38, 17, 76, 2.5);
+      const sleighBulbs = ["#ffd166", "#ff8fa3", "#fff3c4", "#ffd166"];
+      sleighBulbs.forEach((c, idx) => {
+        gCtx.fillStyle = c;
+        gCtx.beginPath();
+        gCtx.arc(-28 + idx * 18, 25, 2.8, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      // Snoopy body
+      gCtx.fillStyle = "#ffffff";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 2.2;
+      gCtx.beginPath();
+      gCtx.ellipse(-6, -2, 13, 14, -0.08, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Snoopy head + cute shorter snout
+      gCtx.beginPath();
+      gCtx.moveTo(-12, -22);
+      gCtx.bezierCurveTo(-12, -35, 5, -35, 8, -26);
+      gCtx.bezierCurveTo(16, -26, 21, -22, 20, -16);
+      gCtx.bezierCurveTo(19, -11, 11, -11, 6, -12);
+      gCtx.bezierCurveTo(1, -10, -12, -11, -12, -22);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Happy closed eye & smile
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.arc(3, -24, 2.5, Math.PI + 0.2, -0.2);
+      gCtx.stroke();
+      gCtx.beginPath();
+      gCtx.arc(10, -16, 4.8, 0.25, Math.PI - 0.55);
+      gCtx.stroke();
+
+      // Nose & floppy black ear
+      gCtx.fillStyle = "#1a0d16";
+      gCtx.beginPath();
+      gCtx.ellipse(19.5, -19.5, 4, 2.9, -0.15, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.beginPath();
+      gCtx.ellipse(-8, -16, 4.8, 10, 0.25, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Golden New Year's Party Hat
+      gCtx.fillStyle = "#e7b84d";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 1.8;
+      gCtx.beginPath();
+      gCtx.moveTo(-11, -30);
+      gCtx.lineTo(-3, -49);
+      gCtx.lineTo(5, -30);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+      // Pom-pom on party hat
+      gCtx.fillStyle = "#ff4d79";
+      gCtx.beginPath();
+      gCtx.arc(-3, -50, 3.6, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Cozy raspberry scarf
+      const wave = Math.sin(gameTime * 8) * 3;
+      gCtx.strokeStyle = "#e0285d";
+      gCtx.lineWidth = 5;
+      gCtx.lineCap = "round";
+      gCtx.beginPath();
+      gCtx.moveTo(-12, -10);
+      gCtx.lineTo(5, -10);
+      gCtx.moveTo(-10, -10);
+      gCtx.quadraticCurveTo(-20, -7, -29, -12 + wave);
+      gCtx.moveTo(-10, -8);
+      gCtx.quadraticCurveTo(-19, -3, -26, -4 + wave * 0.7);
+      gCtx.stroke();
+
+      // Woodstock with tiny gold party hat
+      gCtx.fillStyle = "#ffd84d";
+      gCtx.strokeStyle = "#1a0d16";
+      gCtx.lineWidth = 1.6;
+      gCtx.beginPath();
+      gCtx.ellipse(27, -2, 4.5, 5.5, 0, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+      gCtx.beginPath();
+      gCtx.arc(28, -9, 4.2, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.stroke();
+      gCtx.fillStyle = "#e7b84d";
+      gCtx.beginPath();
+      gCtx.moveTo(25, -13);
+      gCtx.lineTo(28, -21);
+      gCtx.lineTo(31, -13);
+      gCtx.closePath();
+      gCtx.fill();
+
+      gCtx.restore();
+    }
+
+    function drawLantern(l) {
+      const ly = l.y + Math.sin(gameTime * 2.5 + l.bobPhase) * 6;
+      gCtx.save();
+      gCtx.translate(l.x, ly);
+
+      // Pole / string
+      gCtx.strokeStyle = "rgba(231, 184, 77, 0.45)";
+      gCtx.lineWidth = 2;
+      gCtx.beginPath();
+      gCtx.moveTo(l.w / 2, l.h);
+      gCtx.lineTo(l.w / 2, GH - 26 - ly);
+      gCtx.stroke();
+
+      // Glow if lit
+      if (l.lit) {
+        const glow = gCtx.createRadialGradient(l.w / 2, l.h / 2, 6, l.w / 2, l.h / 2, 44);
+        glow.addColorStop(0, "rgba(255, 215, 102, 0.55)");
+        glow.addColorStop(1, "rgba(255, 215, 102, 0)");
+        gCtx.fillStyle = glow;
+        gCtx.beginPath();
+        gCtx.arc(l.w / 2, l.h / 2, 44, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      // Lantern body
+      gCtx.fillStyle = l.lit ? "#ffd166" : l.color;
+      gCtx.strokeStyle = "#120810";
+      gCtx.lineWidth = 2.2;
+      gCtx.beginPath();
+      gCtx.roundRect(4, 6, l.w - 8, l.h - 12, 16);
+      gCtx.fill();
+      gCtx.stroke();
+
+      // Top & bottom gold caps
+      gCtx.fillStyle = "#e7b84d";
+      gCtx.fillRect(14, 2, l.w - 28, 6);
+      gCtx.fillRect(14, l.h - 8, l.w - 28, 6);
+
+      // "2027" text on lantern
+      gCtx.fillStyle = l.lit ? "#8f1136" : "#fff9f2";
+      gCtx.font = "bold 13px Quicksand, sans-serif";
+      gCtx.textAlign = "center";
+      gCtx.fillText("2027", l.w / 2, l.h / 2 + 5);
+
+      gCtx.restore();
+      return ly;
+    }
+
+    function gameLoop(ts) {
+      if (!gameRunning) return;
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+      gameTime += dt;
+
+      // Sky
+      const sky = gCtx.createLinearGradient(0, 0, 0, GH);
+      sky.addColorStop(0, "#100614");
+      sky.addColorStop(1, "#331029");
+      gCtx.fillStyle = sky;
+      gCtx.fillRect(0, 0, GW, GH);
+
+      // Moon with soft radial glow
+      const moonGlow = gCtx.createRadialGradient(690, 66, 18, 690, 66, 68);
+      moonGlow.addColorStop(0, "rgba(255, 232, 163, 0.35)");
+      moonGlow.addColorStop(1, "rgba(255, 232, 163, 0)");
+      gCtx.fillStyle = moonGlow;
+      gCtx.beginPath();
+      gCtx.arc(690, 66, 68, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.fillStyle = "#ffe8a3";
+      gCtx.beginPath();
+      gCtx.arc(690, 66, 25, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.fillStyle = "#140815";
+      gCtx.beginPath();
+      gCtx.arc(699, 59, 22, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Twinkling stars
+      for (const s of gameStars) {
+        const alpha = 0.4 + 0.5 * Math.sin(gameTime * 3 + s.phase);
+        gCtx.fillStyle = `rgba(255, 245, 235, ${alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      // Parallax hills
+      const scrollSpeed = 205 + wishCount * 20;
+      hillOffset = (hillOffset + scrollSpeed * 0.25 * dt) % 400;
+      gCtx.fillStyle = "#241126";
+      gCtx.beginPath();
+      gCtx.moveTo(0, GH);
+      for (let x = -400; x <= GW + 400; x += 200) {
+        gCtx.quadraticCurveTo(x - hillOffset + 100, GH - 135, x - hillOffset + 200, GH - 58);
+      }
+      gCtx.lineTo(GW, GH);
+      gCtx.closePath();
+      gCtx.fill();
+
+      // Pine trees (continuous accumulator)
+      treeOffset = (treeOffset + scrollSpeed * 0.55 * dt) % 220;
+      for (let tx = -220; tx <= GW + 220; tx += 220) {
+        drawPineTree(tx - treeOffset + 90, GH - 26, 0.95);
+        drawPineTree(tx - treeOffset + 190, GH - 26, 0.72);
+      }
+
+      // Ground
+      gCtx.fillStyle = "#f4edf5";
+      gCtx.fillRect(0, GH - 26, GW, 26);
+
+      // Lanterns
+      for (let i = lanterns.length - 1; i >= 0; i--) {
+        const l = lanterns[i];
+        l.x -= scrollSpeed * dt;
+        l.currentY = drawLantern(l);
+        if (l.x + l.w < -30) {
+          lanterns.splice(i, 1);
+        }
+      }
+      if (lanterns.length === 0 || lanterns[lanterns.length - 1].x < GW - 220) {
+        lanterns.push(spawnLantern(GW + 40 + Math.random() * 110));
+      }
+
+      // Dropped golden wish stars
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.vx += windForce * 1.3 * dt;
+        sp.vy += 320 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+
+        // Draw glowing golden wish star
+        gCtx.fillStyle = "#ffd166";
+        gCtx.beginPath();
+        gCtx.arc(sp.x, sp.y, 10, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.fillStyle = "#fff9f2";
+        gCtx.beginPath();
+        gCtx.arc(sp.x, sp.y, 5, 0, Math.PI * 2);
+        gCtx.fill();
+
+        let hit = false;
+        for (const l of lanterns) {
+          const ly = l.currentY || l.y;
+          if (!l.lit && sp.x > l.x - 10 && sp.x < l.x + l.w + 10 && sp.y >= ly && sp.y <= ly + l.h) {
+            l.lit = true;
+            hit = true;
+            wishCount++;
+            playFireworkChime();
+            updateWind();
+            spawnFireworkBurst(l.x + l.w / 2, ly - 30, l.color);
+            popups.push({ x: l.x + l.w / 2, y: ly - 16, text: "🎆 ¡2027!", color: "#ffd166", life: 1 });
+            gameScoreEl.textContent = `✨ Deseos: ${wishCount} / ${TARGET_WISHES}`;
+
+            if (wishCount >= TARGET_WISHES) {
+              gameScoreEl.textContent = "🎉 ¡Feliz 2027, mi Ani! Abriendo tu carta...";
+              spawnFireworkBurst(260, 140, "#ff4d79");
+              spawnFireworkBurst(540, 120, "#ffd166");
+              setTimeout(showLetterCard, 1200);
+            }
+            break;
+          }
+        }
+
+        if (!hit && sp.y > GH - 20) {
+          popups.push({ x: sp.x, y: GH - 38, text: "¡Casi! ✨", color: "#ff8fa3", life: 0.9 });
+          sparks.splice(i, 1);
+        } else if (hit) {
+          sparks.splice(i, 1);
+        }
+      }
+
+      // Firework bursts
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.vy += 120 * dt;
+        fw.x += fw.vx * dt;
+        fw.y += fw.vy * dt;
+        fw.life -= 1.05 * dt;
+        gCtx.globalAlpha = Math.max(fw.life, 0);
+        gCtx.fillStyle = fw.color;
+        gCtx.beginPath();
+        gCtx.arc(fw.x, fw.y, fw.r, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.globalAlpha = 1;
+        if (fw.life <= 0) fireworks.splice(i, 1);
+      }
+
+      // Snoopy sleigh
+      const { sx, sy } = getSnoopyPos();
+      drawSnoopyNewYearSleigh(sx, sy);
+
+      // Popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 36 * dt;
+        p.life -= 1.1 * dt;
+        gCtx.save();
+        gCtx.globalAlpha = Math.max(p.life, 0);
+        gCtx.font = "bold 16px Quicksand, sans-serif";
+        gCtx.fillStyle = p.color;
+        gCtx.textAlign = "center";
+        gCtx.fillText(p.text, p.x, p.y);
+        gCtx.restore();
+        if (p.life <= 0) popups.splice(i, 1);
+      }
+
+      gameRaf = requestAnimationFrame(gameLoop);
+    }
+
+    function startMiniGame() {
+      resetMiniGame();
+      lastTime = 0;
+      gameRunning = true;
+      gameRaf = requestAnimationFrame(gameLoop);
+    }
+
+    function stopMiniGame() {
+      gameRunning = false;
+      if (gameRaf) cancelAnimationFrame(gameRaf);
+    }
+
+    gameWrap.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      ensureAudio();
+      dropWishStar();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (gameRunning && (e.code === "Space" || e.code === "ArrowDown")) {
+        e.preventDefault();
+        ensureAudio();
+        dropWishStar();
+      }
+    });
+
+    // ---------- Background Golden & White Sparkles Canvas ----------
+    const canvas = document.getElementById("sparkle-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.6 + 1.2,
+      speedY: Math.random() * 0.9 + 0.35,
+      speedX: (Math.random() - 0.5) * 0.4,
+      isGold: Math.random() < 0.45
+    }));
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
+        if (f.x > width + 10) f.x = -10;
+        if (f.x < -10) f.x = width + 10;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.isGold ? "rgba(255, 215, 110, 0.68)" : "rgba(255, 255, 255, 0.68)";
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
